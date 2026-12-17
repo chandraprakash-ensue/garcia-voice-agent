@@ -195,7 +195,16 @@ class ElevenLabsSession:
         try:
             async for msg in ws:
                 if msg.type != aiohttp.WSMsgType.TEXT:
-                    if msg.type in (aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.ERROR):
+                    if msg.type in (
+                        aiohttp.WSMsgType.CLOSE,
+                        aiohttp.WSMsgType.CLOSED,
+                        aiohttp.WSMsgType.ERROR,
+                    ):
+                        logger.warning(
+                            "ElevenLabs websocket closed "
+                            f"type={getattr(msg.type, 'name', msg.type)} "
+                            f"code={msg.data} reason={msg.extra}"
+                        )
                         break
                     continue
                 try:

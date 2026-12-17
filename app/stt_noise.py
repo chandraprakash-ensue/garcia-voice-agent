@@ -140,8 +140,25 @@ _CONNECT_ASK_WEAK_ONE_WORD = frozenset(
 
 _CONNECT_ASK_DIRECT_ONE_WORD = frozenset({"yes", "sure", "bilkul"})
 
-# Phone-line STT often emits wrong-script garbage (call 20261120-133922: mai-IN, od-IN).
-_PHANTOM_SCRIPTS = re.compile(r"[\u0B00-\u0B7F\u0980-\u09FF\u0C00-\u0C7F]")
+# Phone-line STT often emits the wrong script for noise or for Hindi said on an
+# English-only model: Oriya, Bengali, Telugu, Gurmukhi, Gujarati, Tamil,
+# Kannada, Malayalam, and Arabic/Urdu. Devanagari is real Hindi and stays.
+_PHANTOM_SCRIPTS = re.compile(
+    "["
+    "\u0980-\u09ff"  # Bengali
+    "\u0a00-\u0a7f"  # Gurmukhi
+    "\u0a80-\u0aff"  # Gujarati
+    "\u0b00-\u0b7f"  # Oriya
+    "\u0b80-\u0bff"  # Tamil
+    "\u0c00-\u0c7f"  # Telugu
+    "\u0c80-\u0cff"  # Kannada
+    "\u0d00-\u0d7f"  # Malayalam
+    "\u0600-\u06ff"  # Arabic
+    "\u0750-\u077f"
+    "\ufb50-\ufdff"
+    "\ufe70-\ufeff"
+    "]"
+)
 
 # Letters outside Latin + Devanagari are often misheard noise on phone lines.
 _NON_SPEECH_CHARS = re.compile(r"[^\w\s\u0900-\u097f]", re.UNICODE)
@@ -153,6 +170,10 @@ def stt_gate_discard_reason(text: str) -> str | None:
     """Early discard before dialog (noise/bleed). None when transcript may act on flow."""
     if not (text or "").strip():
         return "empty"
+    # Wrong-script hallucinations must not reach the intent model. A short
+    # Arabic or Gurmukhi burst has been labeled as a real answer.
+    if _PHANTOM_SCRIPTS.search(text or ""):
+        return "phantom_script"
     if is_noise_transcript(text) and classify(text) == "UNCLEAR":
         if _PHANTOM_SCRIPTS.search(text or ""):
             return "phantom_script"

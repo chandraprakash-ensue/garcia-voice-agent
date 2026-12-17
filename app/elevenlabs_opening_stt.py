@@ -30,12 +30,14 @@ def build_opening_stt():
     if not key:
         raise RuntimeError("SCRIPT_STT_PROVIDER=elevenlabs requires ELEVENLABS_API_KEY")
     model = os.getenv("ELEVENLABS_STT_MODEL", "scribe_v2").strip() or "scribe_v2"
-    language_code = os.getenv("ELEVENLABS_STT_LANGUAGE", "eng").strip() or "eng"
+    raw_language = os.getenv("ELEVENLABS_STT_LANGUAGE", "eng").strip().lower()
+    # auto omits language_code. eng forces English, which is the call language.
+    language_code = None if raw_language in ("", "auto", "detect") else raw_language
 
     class OpeningElevenLabsSTT(ElevenLabsSTTService):
-        """Sends the ElevenLabs language code (eng), not Pipecat's en."""
+        """Sends an ElevenLabs language code, or nothing when detection is on."""
 
-        def __init__(self, *args, language_code: str, **kwargs):
+        def __init__(self, *args, language_code: str | None, **kwargs):
             super().__init__(*args, **kwargs)
             self._language_code = language_code
 
@@ -47,7 +49,7 @@ def build_opening_stt():
             finally:
                 self._settings.language = saved
 
-    logger.info(f"Opening STT: ElevenLabs {model} language={language_code}")
+    logger.info(f"Opening STT: ElevenLabs {model} language={language_code or 'auto'}")
     return OpeningElevenLabsSTT(
         api_key=key,
         aiohttp_session=_session(),

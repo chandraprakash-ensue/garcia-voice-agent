@@ -5,8 +5,9 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import os
 import threading
+import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
@@ -30,6 +31,7 @@ class CallState:
     route_turn_count: int = 0
     turn_count: int = 0
     started_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    started_mono: float = field(default_factory=time.monotonic)
 
 
 def _enabled() -> bool:
@@ -681,8 +683,8 @@ def on_call_ended(call_sid: str) -> None:
     flush_pending_writes(timeout=3.0)
     with _lock:
         st = _state.pop(call_sid, None)
-    ended_at = _now_iso()
     if st is None:
+        ended_at = _now_iso()
         call_id = _upsert_call_row(
             {
                 "call_sid": call_sid,
@@ -694,7 +696,10 @@ def on_call_ended(call_sid: str) -> None:
             _patch_call(call_id, {"status": "completed", "ended_at": ended_at})
         return
 
-    duration_sec = (datetime.now(timezone.utc) - st.started_at).total_seconds()
+    # Wall-clock subtraction goes negative when the container clock steps
+    # backward between dial and hangup. Monotonic elapsed does not.
+    duration_sec = max(0.0, time.monotonic() - st.started_mono)
+    ended_at = (st.started_at + timedelta(seconds=duration_sec)).isoformat()
     fields: dict[str, Any] = {
         "status": "completed",
         "ended_at": ended_at,

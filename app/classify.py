@@ -23,6 +23,8 @@ HEAR_CHECK_EXACT = frozenset(
     {
         "hello",
         "hello hello",
+        "हलो",
+        "हेलो",
         "can you hear me",
         "are you there",
         "still there",

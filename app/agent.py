@@ -628,11 +628,13 @@ class SarvamAgentBridge(FrameProcessor):
         recorder: CallRecorder | None = None,
         playback_rate: int = 8000,
         call_log: CallLog | None = None,
+        caller_phone: str = "",
         **kwargs,
     ):
         super().__init__(**kwargs)
         self._transcript = transcript
         self._call_log = call_log
+        self._caller_phone = (caller_phone or "").strip()
         self._recorder = recorder
         self._logged_missing_ts = False
         self._playback_rate = playback_rate
@@ -1211,6 +1213,9 @@ class ElevenLabsAgentBridge(SarvamAgentBridge):
             "asked_pricing": _as_text(handoff.get("asked_pricing", False)),
             "asked_technology": _as_text(handoff.get("asked_technology", False)),
             "asked_question": _as_text(handoff.get("asked_question", False)),
+            # This agent's tools require user_phone_number. A missing value
+            # closes the ElevenLabs session, and we then hang up the phone.
+            "user_phone_number": self._caller_phone,
         }
         if CALL_DIRECTION == "inbound":
             variables["call_direction"] = "inbound"
@@ -1537,7 +1542,8 @@ async def bot(runner_args: RunnerArguments):
     remember_phone(recordings, _call_sid(runner_args), phone)
     bridge_cls = ElevenLabsAgentBridge if provider == "elevenlabs" else SarvamAgentBridge
     bridge = bridge_cls(
-        messages, recorder=recorder, playback_rate=playback_rate, call_log=call_log
+        messages, recorder=recorder, playback_rate=playback_rate, call_log=call_log,
+        caller_phone=phone,
     )
     bridge._clock = clock
 
@@ -1725,6 +1731,7 @@ async def bot(runner_args: RunnerArguments):
     )
 
     started_at = time.time()
+    started_mono = time.monotonic()
     reported = False
 
     async def finish():
@@ -1751,7 +1758,7 @@ async def bot(runner_args: RunnerArguments):
         flow = intro.flow
         dialog_outcome = intro.outcome or outcome_if_hung_up(flow)
         webhook_name, extra = webhook_outcome(dialog_outcome)
-        duration = round(time.time() - started_at)
+        duration = max(0, round(time.monotonic() - started_mono))
         last_state = flow.last_state if flow.finished else flow.state
         ai_transcript = [m for m in messages if m.get("role") in ("user", "assistant")]
         agent_lines = [

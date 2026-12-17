@@ -27,7 +27,12 @@ def test_bleed_short_tokens_discarded() -> None:
     assert discard_stt_noise("हँ।")
     assert discard_stt_noise("हूँ")
     assert discard_stt_noise("ଆଜ୍ଞା।")
+    # Last two calls: Gurmukhi "theek hai ji" and an Arabic noise burst.
+    assert discard_stt_noise("ਠੀਕ ਹੈ ਜੀ।")
+    assert discard_stt_noise("اۭں")
     assert not discard_stt_noise("Yes, tell me.")
+    assert not discard_stt_noise("theek hai ji")
+    assert not discard_stt_noise("हलो")
     print("bleed tokens ok")
 
 
