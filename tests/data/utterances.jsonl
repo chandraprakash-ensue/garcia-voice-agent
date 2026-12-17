@@ -1,0 +1,112 @@
+{"text": "yes", "expected": "YES_EXPLICIT", "state": "offer", "lang": "en"}
+{"text": "okay", "expected": "YES_WEAK", "state": "offer", "lang": "en"}
+{"text": "hello", "expected": "HEAR_CHECK", "state": "greet", "lang": "en"}
+{"text": "hi", "expected": "GREETING", "state": "greet", "lang": "en"}
+{"text": "Ha.", "expected": "YES_WEAK", "state": "hook", "lang": "en"}
+{"text": "haanji", "expected": "YES_WEAK", "state": "offer", "lang": "hinglish"}
+{"text": "not interested", "expected": "NOT_INTERESTED", "state": "hook", "lang": "en"}
+{"text": "do not call me again", "expected": "DND", "state": "greet", "lang": "en"}
+{"text": "how much does it cost", "expected": "PRICE", "state": "offer", "lang": "en"}
+{"text": "what technology do you use", "expected": "TECH", "state": "offer", "lang": "en"}
+{"text": "who is this", "expected": "WHO", "state": "greet", "lang": "en"}
+{"text": "send me details", "expected": "SEND_INFO", "state": "hook", "lang": "en"}
+{"text": "are you ai", "expected": "IS_AI", "state": "hook", "lang": "en"}
+{"text": "can you hear me", "expected": "HEAR_CHECK", "state": "offer", "lang": "en"}
+{"text": "call me later", "expected": "BUSY", "state": "greet", "lang": "en"}
+{"text": "haan", "expected": "YES_EXPLICIT", "state": "offer", "lang": "hi"}
+{"text": "nahi", "expected": "NO", "state": "offer", "lang": "hi"}
+{"text": "kitna lagega", "expected": "PRICE", "state": "offer", "lang": "hi"}
+{"text": "kaun bol raha hai", "expected": "WHO", "state": "greet", "lang": "hi"}
+{"text": "details bhej do", "expected": "SEND_INFO", "state": "hook", "lang": "hi"}
+{"text": "abhi busy hoon", "expected": "BUSY", "state": "greet", "lang": "hinglish"}
+{"text": "whatsapp pe bhejo", "expected": "SEND_INFO", "state": "offer", "lang": "hinglish"}
+{"text": "theek hai", "expected": "YES_WEAK", "state": "offer", "lang": "hinglish"}
+{"text": "asdf qwerty zxcv", "expected": "UNCLEAR", "state": "offer", "lang": "en"}
+{"text": "हाँ", "expected": "YES_EXPLICIT", "state": "offer", "lang": "hi"}
+{"text": "नहीं चाहिए", "expected": "NO", "state": "offer", "lang": "hi"}
+{"text": "क्या आप एआई हो", "expected": "IS_AI", "state": "hook", "lang": "hi"}
+{"text": "is this a robot", "expected": "IS_AI", "state": "hook", "lang": "en"}
+{"text": "am i talking to a bot", "expected": "IS_AI", "state": "offer", "lang": "en"}
+{"text": "is this a recording", "expected": "IS_AI", "state": "greet", "lang": "en"}
+{"text": "kya ye bot hai", "expected": "IS_AI", "state": "hook", "lang": "hinglish"}
+{"text": "aap ai ho", "expected": "IS_AI", "state": "offer", "lang": "hinglish"}
+{"text": "ye ai hai", "expected": "IS_AI", "state": "hook", "lang": "hinglish"}
+{"text": "human or ai", "expected": "IS_AI", "state": "offer", "lang": "en"}
+{"text": "are you an ai", "expected": "IS_AI", "state": "greet", "lang": "en"}
+{"text": "you sound like a robot", "expected": "TRUST_QUALITY", "state": "offer", "lang": "en"}
+{"text": "sounds fake", "expected": "TRUST_QUALITY", "state": "hook", "lang": "en"}
+{"text": "sounds scripted", "expected": "TRUST_QUALITY", "state": "offer", "lang": "en"}
+{"text": "you sound fake", "expected": "TRUST_QUALITY", "state": "greet", "lang": "en"}
+{"text": "this sounds automated", "expected": "TRUST_QUALITY", "state": "offer", "lang": "en"}
+{"text": "robotic voice", "expected": "TRUST_QUALITY", "state": "hook", "lang": "en"}
+{"text": "awaz robot jaisi", "expected": "TRUST_QUALITY", "state": "offer", "lang": "hinglish"}
+{"text": "lagta hai recording", "expected": "TRUST_QUALITY", "state": "hook", "lang": "hinglish"}
+{"text": "how does it work", "expected": "HOW_IT_WORKS", "state": "offer", "lang": "en"}
+{"text": "how will it work", "expected": "HOW_IT_WORKS", "state": "hook", "lang": "en"}
+{"text": "how it works", "expected": "HOW_IT_WORKS", "state": "offer", "lang": "en"}
+{"text": "kaise kaam karta hai", "expected": "HOW_IT_WORKS", "state": "offer", "lang": "hi"}
+{"text": "kaise kaam karega", "expected": "HOW_IT_WORKS", "state": "hook", "lang": "hi"}
+{"text": "process kya hai", "expected": "HOW_IT_WORKS", "state": "offer", "lang": "hinglish"}
+{"text": "how do you work", "expected": "HOW_IT_WORKS", "state": "greet", "lang": "en"}
+{"text": "kaise chalata hai", "expected": "HOW_IT_WORKS", "state": "offer", "lang": "hinglish"}
+{"text": "does it work for restaurants", "expected": "INDUSTRY_FIT", "state": "offer", "lang": "en"}
+{"text": "for my industry", "expected": "INDUSTRY_FIT", "state": "hook", "lang": "en"}
+{"text": "for my business", "expected": "INDUSTRY_FIT", "state": "offer", "lang": "en"}
+{"text": "will it work for real estate", "expected": "INDUSTRY_FIT", "state": "offer", "lang": "en"}
+{"text": "mere industry", "expected": "INDUSTRY_FIT", "state": "hook", "lang": "hinglish"}
+{"text": "hamare business ke liye", "expected": "INDUSTRY_FIT", "state": "offer", "lang": "hinglish"}
+{"text": "industry ke liye", "expected": "INDUSTRY_FIT", "state": "greet", "lang": "hi"}
+{"text": "kya ye mere business", "expected": "INDUSTRY_FIT", "state": "offer", "lang": "hinglish"}
+{"text": "already have one", "expected": "ALREADY_HAVE", "state": "offer", "lang": "en"}
+{"text": "we already have", "expected": "ALREADY_HAVE", "state": "hook", "lang": "en"}
+{"text": "i already have", "expected": "ALREADY_HAVE", "state": "offer", "lang": "en"}
+{"text": "already using", "expected": "ALREADY_HAVE", "state": "greet", "lang": "en"}
+{"text": "humare paas hai", "expected": "ALREADY_HAVE", "state": "offer", "lang": "hi"}
+{"text": "pehle se hai", "expected": "ALREADY_HAVE", "state": "hook", "lang": "hinglish"}
+{"text": "already got one", "expected": "ALREADY_HAVE", "state": "offer", "lang": "en"}
+{"text": "hamare paas hai", "expected": "ALREADY_HAVE", "state": "offer", "lang": "hi"}
+{"text": "we do it in house", "expected": "IN_HOUSE", "state": "offer", "lang": "en"}
+{"text": "in house team", "expected": "IN_HOUSE", "state": "hook", "lang": "en"}
+{"text": "our own team", "expected": "IN_HOUSE", "state": "offer", "lang": "en"}
+{"text": "we handle it ourselves", "expected": "IN_HOUSE", "state": "greet", "lang": "en"}
+{"text": "inhouse", "expected": "IN_HOUSE", "state": "offer", "lang": "en"}
+{"text": "khud karte hain", "expected": "IN_HOUSE", "state": "hook", "lang": "hinglish"}
+{"text": "apni team hai", "expected": "IN_HOUSE", "state": "offer", "lang": "hi"}
+{"text": "hum khud", "expected": "IN_HOUSE", "state": "offer", "lang": "hinglish"}
+{"text": "i am not the right person", "expected": "NOT_DECISION_MAKER", "state": "offer", "lang": "en"}
+{"text": "not the right person", "expected": "NOT_DECISION_MAKER", "state": "hook", "lang": "en"}
+{"text": "wrong person", "expected": "NOT_DECISION_MAKER", "state": "greet", "lang": "en"}
+{"text": "not decision maker", "expected": "NOT_DECISION_MAKER", "state": "offer", "lang": "en"}
+{"text": "i dont handle this", "expected": "NOT_DECISION_MAKER", "state": "hook", "lang": "en"}
+{"text": "talk to someone else", "expected": "NOT_DECISION_MAKER", "state": "offer", "lang": "en"}
+{"text": "decision maker nahi", "expected": "NOT_DECISION_MAKER", "state": "offer", "lang": "hinglish"}
+{"text": "kisi aur se baat karo", "expected": "NOT_DECISION_MAKER", "state": "hook", "lang": "hi"}
+{"text": "where did you get my number", "expected": "NUMBER_SOURCE", "state": "greet", "lang": "en"}
+{"text": "how did you get my number", "expected": "NUMBER_SOURCE", "state": "hook", "lang": "en"}
+{"text": "who gave you my number", "expected": "NUMBER_SOURCE", "state": "offer", "lang": "en"}
+{"text": "number kahan se mila", "expected": "NUMBER_SOURCE", "state": "greet", "lang": "hi"}
+{"text": "mera number kaise mila", "expected": "NUMBER_SOURCE", "state": "hook", "lang": "hinglish"}
+{"text": "number kisne diya", "expected": "NUMBER_SOURCE", "state": "offer", "lang": "hi"}
+{"text": "how do you have my number", "expected": "NUMBER_SOURCE", "state": "greet", "lang": "en"}
+{"text": "kahan se mila", "expected": "NUMBER_SOURCE", "state": "hook", "lang": "hinglish"}
+{"text": "talk to a human", "expected": "HUMAN_REQUEST", "state": "offer", "lang": "en"}
+{"text": "speak to a person", "expected": "HUMAN_REQUEST", "state": "hook", "lang": "en"}
+{"text": "real person", "expected": "HUMAN_REQUEST", "state": "offer", "lang": "en"}
+{"text": "human please", "expected": "HUMAN_REQUEST", "state": "greet", "lang": "en"}
+{"text": "i want a human", "expected": "HUMAN_REQUEST", "state": "offer", "lang": "en"}
+{"text": "insaan se baat", "expected": "HUMAN_REQUEST", "state": "hook", "lang": "hi"}
+{"text": "agent se baat", "expected": "HUMAN_REQUEST", "state": "offer", "lang": "hinglish"}
+{"text": "connect me to a person", "expected": "HUMAN_REQUEST", "state": "offer", "lang": "en"}
+{"text": "wrong number", "expected": "WRONG_PERSON", "state": "greet", "lang": "en"}
+{"text": "no such person", "expected": "WRONG_PERSON", "state": "hook", "lang": "en"}
+{"text": "galat number", "expected": "WRONG_PERSON", "state": "offer", "lang": "hi"}
+{"text": "we already have one, no thanks", "expected": "NO", "state": "offer", "lang": "en"}
+{"text": "not sure", "expected": "MAYBE", "state": "offer", "lang": "en"}
+{"text": "what does it do", "expected": "WHAT_DOES_IT_DO", "state": "offer", "lang": "en"}
+{"text": "Hello, who's this?", "expected": "WHO", "state": "greet", "lang": "en"}
+{"text": "Okay okay, I got that. Can you please tell me in detail what are you selling?", "expected": "WHAT_DOES_IT_DO", "state": "offer", "lang": "en"}
+{"text": "what are you selling", "expected": "WHAT_DOES_IT_DO", "state": "offer", "lang": "en"}
+{"text": "wait a second", "expected": "HOLD", "state": "hook", "lang": "en"}
+{"text": "just wait a second", "expected": "HOLD", "state": "busy", "lang": "en"}
+{"text": "Wait wait wait wait", "expected": "HOLD", "state": "hook", "lang": "en"}
+{"text": "hold on", "expected": "HOLD", "state": "offer", "lang": "en"}

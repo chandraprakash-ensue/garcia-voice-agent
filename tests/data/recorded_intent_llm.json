@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "notes": "Offline fake for headless pass3 phantom fixtures. Primary call JSONs are gitignored and absent from disk; values recovered from prior reliability evidence (agent transcript / audit), not from new LLM calls.",
+  "entries": [
+    {
+      "caller_text": "सर, मैं कर दिया फिर।",
+      "intent": "ACCEPT",
+      "label": "ACCEPT",
+      "confidence": 0.85,
+      "flow_label": "YES_EXPLICIT",
+      "state": "offer",
+      "last_clip": "offer",
+      "source": "call-20261119-140645.json",
+      "provenance": "Reliability tranche-1 A5 corpus note (agent transcript L578-L579): 'recording 140645 (Hindi LLM 0.85 at offer)'. call-20261119-140645.json not in repo; file search 2026-11-24 empty."
+    },
+    {
+      "caller_text": "ଆଜ୍ଞା।",
+      "intent": "ACCEPT",
+      "label": "ACCEPT",
+      "confidence": 0.93,
+      "flow_label": "YES_EXPLICIT",
+      "state": "offer",
+      "last_clip": "offer",
+      "source": "call-20261120-133922.json",
+      "provenance": "Pass 3 harness report (agent transcript L758): fake_inferred_from_turn ACCEPT@0.93 from call-20261120-133922. call-20261120-133922.json not on disk/git 2026-11-24."
+    }
+  ]
+}

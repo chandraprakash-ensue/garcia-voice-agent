@@ -1,0 +1,13 @@
+{
+  "started_at": "2026-11-23T12:02:00+00:00",
+  "outcome": "no_clear_answer",
+  "scripted_turns": [
+    {"state": "hook", "caller": "ଆଜ୍ଞା।", "intent": "UNCLEAR", "clips": ["hear_you"], "t_ms": 1500}
+  ],
+  "call": {
+    "events": [
+      {"event": "gate_would_drop", "t_ms": 1400, "message": "noise transcript mode=shadow"},
+      {"event": "call_close", "t_ms": 3000}
+    ]
+  }
+}

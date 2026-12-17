@@ -1,0 +1,14 @@
+{
+  "started_at": "2026-11-23T12:03:00+00:00",
+  "outcome": "no_clear_answer",
+  "scripted_turns": [
+    {"state": "greet", "caller": null, "clips": ["greet"], "t_ms": 500},
+    {"state": "greet", "caller": "...", "intent": "UNCLEAR", "clips": ["still_there"], "t_ms": 9000}
+  ],
+  "call": {
+    "events": [
+      {"event": "silence", "t_ms": 500, "message": "step 1"},
+      {"event": "call_close", "t_ms": 10000}
+    ]
+  }
+}

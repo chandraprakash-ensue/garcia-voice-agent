@@ -1,0 +1,10 @@
+{
+  "started_at": "2026-11-23T12:04:00+00:00",
+  "outcome": "no_clear_answer",
+  "scripted_turns": [
+    {"state": "hook", "caller": "who is this", "clips": ["hear_you"], "t_ms": 1000},
+    {"state": "hook", "caller": "who is this", "clips": ["hear_you"], "t_ms": 2000},
+    {"state": "hook", "caller": "who is this", "clips": ["hear_you", "hear_you"], "t_ms": 3000}
+  ],
+  "call": {"events": [{"event": "call_close", "t_ms": 4000}]}
+}

@@ -1,0 +1,14 @@
+{
+  "started_at": "2026-11-23T12:06:00+00:00",
+  "outcome": "agent_unavailable",
+  "webhook_outcome": "agent_unavailable",
+  "scripted_turns": [
+    {"state": "offer", "caller": "yes connect me", "clips": ["connecting", "agent_down"], "t_ms": 5000}
+  ],
+  "call": {
+    "events": [
+      {"event": "agent_connect", "t_ms": 12000, "message": "timeout"},
+      {"event": "call_close", "t_ms": 15000}
+    ]
+  }
+}

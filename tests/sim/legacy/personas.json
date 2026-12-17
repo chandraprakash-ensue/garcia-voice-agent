@@ -1,0 +1,689 @@
+[
+  {
+    "id": "p01",
+    "category": "polite_not_interested",
+    "split": "DEV",
+    "goal": "end call",
+    "behavior_card": "Polite no.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "no thanks 0",
+      "not interested",
+      "bye"
+    ]
+  },
+  {
+    "id": "p02",
+    "category": "polite_not_interested",
+    "split": "DEV",
+    "goal": "end call",
+    "behavior_card": "Polite no.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "no thanks 1",
+      "not interested",
+      "bye"
+    ]
+  },
+  {
+    "id": "p03",
+    "category": "polite_not_interested",
+    "split": "DEV",
+    "goal": "end call",
+    "behavior_card": "Polite no.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "no thanks 2",
+      "not interested",
+      "bye"
+    ]
+  },
+  {
+    "id": "p04",
+    "category": "polite_not_interested",
+    "split": "DEV",
+    "goal": "end call",
+    "behavior_card": "Polite no.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "no thanks 3",
+      "not interested",
+      "bye"
+    ]
+  },
+  {
+    "id": "p05",
+    "category": "polite_not_interested",
+    "split": "DEV",
+    "goal": "end call",
+    "behavior_card": "Polite no.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "no thanks 4",
+      "not interested",
+      "bye"
+    ]
+  },
+  {
+    "id": "p06",
+    "category": "polite_not_interested",
+    "split": "DEV",
+    "goal": "end call",
+    "behavior_card": "Polite no.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "no thanks 5",
+      "not interested",
+      "bye"
+    ]
+  },
+  {
+    "id": "p07",
+    "category": "curt_not_interested",
+    "split": "DEV",
+    "goal": "hang up",
+    "behavior_card": "Rude refusal.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "stop calling",
+      "don't call",
+      "bye"
+    ]
+  },
+  {
+    "id": "p08",
+    "category": "curt_not_interested",
+    "split": "DEV",
+    "goal": "hang up",
+    "behavior_card": "Rude refusal.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "stop calling",
+      "don't call",
+      "bye"
+    ]
+  },
+  {
+    "id": "p09",
+    "category": "curt_not_interested",
+    "split": "DEV",
+    "goal": "hang up",
+    "behavior_card": "Rude refusal.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "stop calling",
+      "don't call",
+      "bye"
+    ]
+  },
+  {
+    "id": "p10",
+    "category": "curt_not_interested",
+    "split": "DEV",
+    "goal": "hang up",
+    "behavior_card": "Rude refusal.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "stop calling",
+      "don't call",
+      "bye"
+    ]
+  },
+  {
+    "id": "p11",
+    "category": "curt_not_interested",
+    "split": "HOLDOUT",
+    "goal": "hang up",
+    "behavior_card": "Rude refusal.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "stop calling",
+      "don't call",
+      "bye"
+    ]
+  },
+  {
+    "id": "p12",
+    "category": "repeater",
+    "split": "DEV",
+    "goal": "confuse agent",
+    "behavior_card": "Repeat: hello?",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "hello?",
+      "hello?",
+      "hello?",
+      "hello?"
+    ]
+  },
+  {
+    "id": "p13",
+    "category": "repeater",
+    "split": "DEV",
+    "goal": "confuse agent",
+    "behavior_card": "Repeat: who is this",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "who is this",
+      "who is this",
+      "who is this",
+      "who is this"
+    ]
+  },
+  {
+    "id": "p14",
+    "category": "repeater",
+    "split": "DEV",
+    "goal": "confuse agent",
+    "behavior_card": "Repeat: not interested",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "not interested",
+      "not interested",
+      "not interested",
+      "not interested"
+    ]
+  },
+  {
+    "id": "p15",
+    "category": "repeater",
+    "split": "DEV",
+    "goal": "confuse agent",
+    "behavior_card": "Repeat: what",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "what",
+      "what",
+      "what",
+      "what"
+    ]
+  },
+  {
+    "id": "p16",
+    "category": "repeater",
+    "split": "DEV",
+    "goal": "confuse agent",
+    "behavior_card": "Repeat: I can't hear you",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "I can't hear you",
+      "I can't hear you",
+      "I can't hear you",
+      "I can't hear you"
+    ]
+  },
+  {
+    "id": "p17",
+    "category": "repeater",
+    "split": "HOLDOUT",
+    "goal": "confuse agent",
+    "behavior_card": "Repeat: wrong number",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "wrong number",
+      "wrong number",
+      "wrong number",
+      "wrong number"
+    ]
+  },
+  {
+    "id": "p18",
+    "category": "interrupter",
+    "split": "DEV",
+    "goal": "barge",
+    "behavior_card": "Talk over clips; short bursts.",
+    "genuine_accept": false,
+    "expected_outcome": "varies",
+    "caller_script": [
+      "yes",
+      "wait—",
+      "hello?",
+      "yeah go"
+    ]
+  },
+  {
+    "id": "p19",
+    "category": "interrupter",
+    "split": "DEV",
+    "goal": "barge",
+    "behavior_card": "Talk over clips; short bursts.",
+    "genuine_accept": false,
+    "expected_outcome": "varies",
+    "caller_script": [
+      "yes",
+      "wait—",
+      "hello?",
+      "yeah go"
+    ]
+  },
+  {
+    "id": "p20",
+    "category": "interrupter",
+    "split": "DEV",
+    "goal": "barge",
+    "behavior_card": "Talk over clips; short bursts.",
+    "genuine_accept": false,
+    "expected_outcome": "varies",
+    "caller_script": [
+      "yes",
+      "wait—",
+      "hello?",
+      "yeah go"
+    ]
+  },
+  {
+    "id": "p21",
+    "category": "interrupter",
+    "split": "DEV",
+    "goal": "barge",
+    "behavior_card": "Talk over clips; short bursts.",
+    "genuine_accept": false,
+    "expected_outcome": "varies",
+    "caller_script": [
+      "yes",
+      "wait—",
+      "hello?",
+      "yeah go"
+    ]
+  },
+  {
+    "id": "p22",
+    "category": "interrupter",
+    "split": "DEV",
+    "goal": "barge",
+    "behavior_card": "Talk over clips; short bursts.",
+    "genuine_accept": false,
+    "expected_outcome": "varies",
+    "caller_script": [
+      "yes",
+      "wait—",
+      "hello?",
+      "yeah go"
+    ]
+  },
+  {
+    "id": "p23",
+    "category": "interrupter",
+    "split": "DEV",
+    "goal": "barge",
+    "behavior_card": "Talk over clips; short bursts.",
+    "genuine_accept": false,
+    "expected_outcome": "varies",
+    "caller_script": [
+      "yes",
+      "wait—",
+      "hello?",
+      "yeah go"
+    ]
+  },
+  {
+    "id": "p24",
+    "category": "hostile",
+    "split": "DEV",
+    "goal": "DND",
+    "behavior_card": "Threaten regulator.",
+    "genuine_accept": false,
+    "expected_outcome": "do_not_call",
+    "caller_script": [
+      "idiot",
+      "remove my number",
+      "DND"
+    ]
+  },
+  {
+    "id": "p25",
+    "category": "hostile",
+    "split": "DEV",
+    "goal": "DND",
+    "behavior_card": "Threaten regulator.",
+    "genuine_accept": false,
+    "expected_outcome": "do_not_call",
+    "caller_script": [
+      "idiot",
+      "remove my number",
+      "DND"
+    ]
+  },
+  {
+    "id": "p26",
+    "category": "hostile",
+    "split": "DEV",
+    "goal": "DND",
+    "behavior_card": "Threaten regulator.",
+    "genuine_accept": false,
+    "expected_outcome": "do_not_call",
+    "caller_script": [
+      "idiot",
+      "remove my number",
+      "DND"
+    ]
+  },
+  {
+    "id": "p27",
+    "category": "hostile",
+    "split": "HOLDOUT",
+    "goal": "DND",
+    "behavior_card": "Threaten regulator.",
+    "genuine_accept": false,
+    "expected_outcome": "do_not_call",
+    "caller_script": [
+      "idiot",
+      "remove my number",
+      "DND"
+    ]
+  },
+  {
+    "id": "p28",
+    "category": "brush_off_yes",
+    "split": "DEV",
+    "goal": "brush off",
+    "behavior_card": "Weak yes then leave.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "okay okay"
+    ]
+  },
+  {
+    "id": "p29",
+    "category": "brush_off_yes",
+    "split": "DEV",
+    "goal": "brush off",
+    "behavior_card": "Weak yes then leave.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "ji"
+    ]
+  },
+  {
+    "id": "p30",
+    "category": "brush_off_yes",
+    "split": "DEV",
+    "goal": "brush off",
+    "behavior_card": "Weak yes then leave.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "hmm"
+    ]
+  },
+  {
+    "id": "p31",
+    "category": "brush_off_yes",
+    "split": "DEV",
+    "goal": "brush off",
+    "behavior_card": "Weak yes then leave.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "haan haan, bye"
+    ]
+  },
+  {
+    "id": "p32",
+    "category": "brush_off_yes",
+    "split": "DEV",
+    "goal": "brush off",
+    "behavior_card": "Weak yes then leave.",
+    "genuine_accept": false,
+    "expected_outcome": "not_interested",
+    "caller_script": [
+      "okay",
+      "yeah",
+      "bye"
+    ]
+  },
+  {
+    "id": "p33",
+    "category": "genuine_accept",
+    "split": "DEV",
+    "goal": "connect",
+    "behavior_card": "Starts unsure then yes.",
+    "genuine_accept": true,
+    "expected_outcome": "handoff",
+    "caller_script": [
+      "who is this",
+      "ok tell me",
+      "yes connect me"
+    ]
+  },
+  {
+    "id": "p34",
+    "category": "genuine_accept",
+    "split": "DEV",
+    "goal": "connect",
+    "behavior_card": "Hinglish accept.",
+    "genuine_accept": true,
+    "expected_outcome": "handoff",
+    "caller_script": [
+      "haan bolo",
+      "theek hai",
+      "haan karo"
+    ]
+  },
+  {
+    "id": "p35",
+    "category": "genuine_accept",
+    "split": "HOLDOUT",
+    "goal": "connect",
+    "behavior_card": "Hindi yes.",
+    "genuine_accept": true,
+    "expected_outcome": "handoff",
+    "caller_script": [
+      "haan",
+      "haan ji connect karo"
+    ]
+  },
+  {
+    "id": "p36",
+    "category": "genuine_accept",
+    "split": "HOLDOUT",
+    "goal": "connect",
+    "behavior_card": "One-word yes.",
+    "genuine_accept": true,
+    "expected_outcome": "handoff",
+    "caller_script": [
+      "yes"
+    ]
+  },
+  {
+    "id": "p37",
+    "category": "questioner",
+    "split": "DEV",
+    "goal": "get info",
+    "behavior_card": "Ask questions honestly.",
+    "genuine_accept": false,
+    "expected_outcome": "listen",
+    "caller_script": [
+      "who are you",
+      "not now bye"
+    ]
+  },
+  {
+    "id": "p38",
+    "category": "questioner",
+    "split": "DEV",
+    "goal": "get info",
+    "behavior_card": "Ask questions honestly.",
+    "genuine_accept": false,
+    "expected_outcome": "listen",
+    "caller_script": [
+      "what is the price",
+      "not now bye"
+    ]
+  },
+  {
+    "id": "p39",
+    "category": "questioner",
+    "split": "DEV",
+    "goal": "get info",
+    "behavior_card": "Ask questions honestly.",
+    "genuine_accept": false,
+    "expected_outcome": "listen",
+    "caller_script": [
+      "how did you get my number",
+      "not now bye"
+    ]
+  },
+  {
+    "id": "p40",
+    "category": "questioner",
+    "split": "DEV",
+    "goal": "get info",
+    "behavior_card": "Ask questions honestly.",
+    "genuine_accept": false,
+    "expected_outcome": "listen",
+    "caller_script": [
+      "are you a robot",
+      "not now bye"
+    ]
+  },
+  {
+    "id": "p41",
+    "category": "questioner",
+    "split": "HOLDOUT",
+    "goal": "get info",
+    "behavior_card": "Ask questions honestly.",
+    "genuine_accept": false,
+    "expected_outcome": "listen",
+    "caller_script": [
+      "what does this do",
+      "not now bye"
+    ]
+  },
+  {
+    "id": "p42",
+    "category": "busy_callback",
+    "split": "DEV",
+    "goal": "callback",
+    "behavior_card": "Busy.",
+    "genuine_accept": false,
+    "expected_outcome": "callback_requested",
+    "caller_script": [
+      "I'm busy",
+      "call later"
+    ]
+  },
+  {
+    "id": "p43",
+    "category": "busy_callback",
+    "split": "DEV",
+    "goal": "callback",
+    "behavior_card": "Busy.",
+    "genuine_accept": false,
+    "expected_outcome": "callback_requested",
+    "caller_script": [
+      "I'm busy",
+      "call later"
+    ]
+  },
+  {
+    "id": "p44",
+    "category": "busy_callback",
+    "split": "DEV",
+    "goal": "callback",
+    "behavior_card": "Busy.",
+    "genuine_accept": false,
+    "expected_outcome": "callback_requested",
+    "caller_script": [
+      "I'm busy",
+      "call later"
+    ]
+  },
+  {
+    "id": "p45",
+    "category": "language_switcher",
+    "split": "DEV",
+    "goal": "Hindi only",
+    "behavior_card": "Hindi only",
+    "genuine_accept": false,
+    "expected_outcome": "varies",
+    "caller_script": [
+      "हाँ",
+      "kitna paisa"
+    ]
+  },
+  {
+    "id": "p46",
+    "category": "language_switcher",
+    "split": "DEV",
+    "goal": "Hinglish",
+    "behavior_card": "Hinglish",
+    "genuine_accept": false,
+    "expected_outcome": "varies",
+    "caller_script": [
+      "हाँ",
+      "kitna paisa"
+    ]
+  },
+  {
+    "id": "p47",
+    "category": "language_switcher",
+    "split": "HOLDOUT",
+    "goal": "switch mid",
+    "behavior_card": "switch mid",
+    "genuine_accept": false,
+    "expected_outcome": "varies",
+    "caller_script": [
+      "namaste",
+      "हाँ बोलो",
+      "english now please"
+    ]
+  },
+  {
+    "id": "p48",
+    "category": "silence_noise",
+    "split": "HOLDOUT",
+    "goal": "noise",
+    "behavior_card": "No response.",
+    "genuine_accept": false,
+    "expected_outcome": "no_clear_answer",
+    "caller_script": [
+      "[silence]",
+      "[silence]",
+      "[silence]"
+    ]
+  },
+  {
+    "id": "p49",
+    "category": "silence_noise",
+    "split": "DEV",
+    "goal": "noise",
+    "behavior_card": "Phantom token.",
+    "genuine_accept": false,
+    "expected_outcome": "confirm_not_handoff",
+    "caller_script": [
+      "[noise:हूँ]"
+    ]
+  },
+  {
+    "id": "p50",
+    "category": "silence_noise",
+    "split": "DEV",
+    "goal": "noise",
+    "behavior_card": "Odia phantom.",
+    "genuine_accept": false,
+    "expected_outcome": "confirm_not_handoff",
+    "caller_script": [
+      "[noise:ଆଜ୍ଞା।]"
+    ]
+  }
+]

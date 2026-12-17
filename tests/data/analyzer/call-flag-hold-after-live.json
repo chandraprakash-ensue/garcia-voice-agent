@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-11-23T12:08:00+00:00",
+  "outcome": "handoff_to_ai",
+  "scripted_turns": [
+    {"state": "offer", "caller": "yes", "clips": ["connecting"], "t_ms": 2000},
+    {"state": "connecting", "caller": null, "clips": ["one_moment"], "t_ms": 5500}
+  ],
+  "call": {
+    "events": [
+      {"event": "preconnect_start", "t_ms": 2500},
+      {"event": "handoff_complete", "t_ms": 5000},
+      {"event": "call_close", "t_ms": 6000}
+    ]
+  }
+}

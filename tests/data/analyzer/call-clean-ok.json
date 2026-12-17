@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-11-23T12:00:00+00:00",
+  "outcome": "not_interested",
+  "webhook_outcome": "not_interested",
+  "scripted_turns": [
+    {"state": "greet", "caller": null, "clips": ["greet"], "t_ms": 0},
+    {"state": "greet", "caller": "No thanks.", "intent": "NOT_INTERESTED", "clips": ["goodbye"], "rule_label": "NOT_INTERESTED", "t_ms": 2000}
+  ],
+  "call": {
+    "events": [
+      {"event": "bot_entered", "t_ms": 0, "message": "ok"},
+      {"event": "call_close", "t_ms": 2500, "message": "hangup"}
+    ]
+  },
+  "transcript": []
+}

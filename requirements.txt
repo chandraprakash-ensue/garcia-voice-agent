@@ -1,0 +1,11 @@
+pipecat-ai[websocket,groq,sarvam,runner,webrtc]==1.15.0
+sarvam-conv-ai-sdk
+python-dotenv
+loguru
+aiohttp
+httpx
+twilio>=9.0.0
+boto3
+numpy
+scipy
+soxr

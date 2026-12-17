@@ -1,0 +1,10 @@
+{
+  "started_at": "2026-11-23T12:01:00+00:00",
+  "outcome": "handoff_to_ai",
+  "webhook_outcome": "handoff_to_ai",
+  "scripted_turns": [
+    {"state": "offer", "caller": "phantom", "intent": "YES_EXPLICIT", "clips": ["connecting"], "t_ms": 1000}
+  ],
+  "call": {"events": [{"event": "clip_started", "t_ms": 100, "message": "connecting"}]},
+  "transcript": []
+}

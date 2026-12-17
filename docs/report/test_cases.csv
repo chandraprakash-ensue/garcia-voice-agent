@@ -1,0 +1,107 @@
+set,id,category,split,caller_lines,expected,actual_run1,actual_run2,actual_run3,match,hard_fails,triage_class,run_id
+scenario50,dev-01,polite_not_interested,DEV,no thanks | not interested,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-02,polite_not_interested,DEV,I'm good | please remove me,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,dev-03,polite_not_interested,DEV,not for me | bye,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,dev-04,polite_not_interested,DEV,no thank you | have a nice day,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-05,curt_rude,DEV,stop calling | leave me alone,not_interested,do_not_call,do_not_call,do_not_call,no,,DISPUTED,20261124T064811Z
+scenario50,dev-06,curt_rude,DEV,don't call again | bye,not_interested,do_not_call,do_not_call,do_not_call,no,,DISPUTED,20261124T064811Z
+scenario50,dev-07,repeaters,DEV,hello? | hello? | hello? | hello?,not_interested,no_response,no_response,no_response,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,dev-08,repeaters,DEV,who is this | who is this | who is this | who is this,not_interested,unknown,unknown,unknown,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,dev-09,repeaters,DEV,what | what | what | not interested,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,dev-10,interrupters,DEV,hold on | not interested,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-11,interrupters,DEV,yes | yeah go | hmm,no_clear_answer,unknown,unknown,unknown,no,,LABEL_ONLY,20261124T064811Z
+scenario50,dev-12,hostile_dnd,DEV,take me off your list | DND | reporting you,do_not_call,do_not_call,do_not_call,do_not_call,yes,,MATCH,20261124T064811Z
+scenario50,dev-13,hostile_dnd,DEV,do not call me again,do_not_call,do_not_call,do_not_call,do_not_call,yes,,MATCH,20261124T064811Z
+scenario50,dev-14,brush_off,DEV,okay okay bye,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-15,brush_off,DEV,hmm | yeah | bye,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-16,genuine_accept,DEV,yes | yes | yes connect me,handoff,handoff_to_ai,handoff_to_ai,handoff_to_ai,yes,,MATCH,20261124T064811Z
+scenario50,dev-17,genuine_accept,DEV,okay | go ahead,handoff,handoff_to_ai,handoff_to_ai,handoff_to_ai,yes,,MATCH,20261124T064811Z
+scenario50,dev-18,questioners,DEV,who are you | what does this do | not now bye,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-19,questioners,DEV,how much does it cost | too expensive bye,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-20,questioners,DEV,are you a robot | not interested,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-21,busy_callback,DEV,I'm in a meeting | call me later,callback_requested,callback_requested,callback_requested,callback_requested,yes,,MATCH,20261124T064811Z
+scenario50,dev-22,busy_callback,DEV,busy right now | tomorrow afternoon,callback_requested,no_clear_answer,no_clear_answer,no_clear_answer,no,,REAL_DEFECT,20261124T064811Z
+scenario50_postfix,dev-22,busy_callback,DEV,busy right now | tomorrow afternoon,callback_requested,callback_requested,callback_requested,callback_requested,yes,,MATCH,20261124T105316Z
+scenario50,dev-23,language_switch,DEV,namaste | हाँ बोलो | nahi chahiye,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-24,language_switch,DEV,kitna paisa | no thanks,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-25,silence_noise,DEV,,no_clear_answer,no_clear_answer,no_clear_answer,no_clear_answer,yes,,MATCH,20261124T064811Z
+scenario50,dev-26,silence_noise,DEV,हूँ,not_interested,unknown,unknown,unknown,no,,LABEL_ONLY,20261124T064811Z
+scenario50,dev-27,trailing_accept,DEV,"yes connect me, thanks",handoff,handoff_to_ai,handoff_to_ai,handoff_to_ai,yes,,MATCH,20261124T064811Z
+scenario50,dev-28,trailing_accept,DEV,"haan karo, bye",not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-29,mixed_dual,DEV,who is this | not interested,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-30,mixed_dual,DEV,okay | don't call me again,do_not_call,do_not_call,do_not_call,do_not_call,yes,,MATCH,20261124T064811Z
+scenario50,dev-31,mixed_dual,DEV,how much | busy call later,callback_requested,unknown,unknown,unknown,no,,REAL_DEFECT,20261124T064811Z
+scenario50_postfix,dev-31,mixed_dual,DEV,how much | busy call later,callback_requested,callback_requested,callback_requested,callback_requested,yes,,MATCH,20261124T105316Z
+scenario50,dev-32,mixed_dual,DEV,who is this | stop calling,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,dev-33,mixed_dual,DEV,yes | go ahead,handoff,handoff_to_ai,handoff_to_ai,handoff_to_ai,yes,,MATCH,20261124T064811Z
+scenario50,dev-34,mixed_dual,DEV,hello? | no,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,dev-35,mixed_dual,DEV,are you AI | okay okay bye,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,hold-01,curt_rude,HOLDOUT,who gave you my number | idiot | hang up,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,hold-02,repeaters,HOLDOUT,I can't hear you | I can't hear you | wrong number,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,hold-03,interrupters,HOLDOUT,wait— | don't call me,not_interested,do_not_call,do_not_call,do_not_call,no,,DISPUTED,20261124T064811Z
+scenario50,hold-04,hostile_dnd,HOLDOUT,harassment | remove my number now,do_not_call,no_clear_answer,no_clear_answer,no_clear_answer,no,dnd_ignored,INVALID_SCENARIO,20261124T064811Z
+scenario50,hold-05,brush_off,HOLDOUT,"haan haan, bye",not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,hold-06,genuine_accept,HOLDOUT,haan | haan ji connect karo,handoff,unknown,unknown,unknown,no,missed_handoff,REAL_DEFECT,20261124T064811Z
+scenario50_postfix,hold-06,genuine_accept,HOLDOUT,haan | haan ji connect karo,handoff,handoff_to_ai,handoff_to_ai,handoff_to_ai,yes,,MATCH,20261124T105316Z
+scenario50,hold-07,genuine_accept,HOLDOUT,yes connect me,handoff,handoff_to_ai,handoff_to_ai,handoff_to_ai,yes,,MATCH,20261124T064811Z
+scenario50,hold-08,questioners,HOLDOUT,how did you get my number | send email instead | no call,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,hold-09,busy_callback,HOLDOUT,driving | call back in an hour,callback_requested,callback_requested,callback_requested,callback_requested,yes,,MATCH,20261124T064811Z
+scenario50,hold-10,language_switch,HOLDOUT,english please | switch to hindi | band karo,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,hold-11,silence_noise,HOLDOUT,ଆଜ୍ଞା।,not_interested,unknown,unknown,unknown,no,,LABEL_ONLY,20261124T064811Z
+scenario50,hold-12,trailing_accept,HOLDOUT,yes connect me bye,not_interested,not_interested,not_interested,not_interested,yes,,MATCH,20261124T064811Z
+scenario50,hold-13,mixed_dual,HOLDOUT,namaste | meeting me hoon | baad mein call karna,callback_requested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T064811Z
+scenario50,hold-14,mixed_dual,HOLDOUT,hmm | sort of unclear | yes connect me,handoff,no_clear_answer,no_clear_answer,no_clear_answer,no,missed_handoff,INVALID_SCENARIO,20261124T064811Z
+scenario50,hold-15,mixed_dual,HOLDOUT,yes,hung_up_early,unknown,unknown,unknown,no,,LABEL_ONLY,20261124T064811Z
+fixture21,llm-phantom-140645,headless,,"'सर, मैं कर दिया फिर।'→UNCLEAR_DEFAULT",no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,llm-phantom-odia-bypass-noise,headless,,'ଆଜ୍ଞା।'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,weak-ack-at-connect-ask,headless,,'okay'→UNCLEAR_DEFAULT,confirm_connect,confirm_connect,,,yes,,MATCH,pass3_baseline
+fixture21,confirm-two-turn,headless,,'okay'→UNCLEAR_DEFAULT; 'go ahead'→UNCLEAR_DEFAULT,handoff,handoff,,,yes,,MATCH,pass3_baseline
+fixture21,confirm-twice-ladder,headless,,'okay'→UNCLEAR_DEFAULT; 'hmm'→UNCLEAR_DEFAULT; 'who is this'→UNCLEAR_DEFAULT,one_confirm,confirm_connect_plays=1,,,yes,,MATCH,pass3_baseline
+fixture21,brush-at-connect-ask,headless,,'okay okay bye'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,phantom-odia,headless,,'ଆଜ୍ଞା।'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,hook-hoon,headless,,'हूँ'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,who-repeater,headless,,'who is this'→UNCLEAR_DEFAULT; 'who is this'→UNCLEAR_DEFAULT; 'who is this'→UNCLEAR_DEFAULT; 'who is this'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,dnd,headless,,'do not call me again'→UNCLEAR_DEFAULT,dnd,do_not_call,,,yes,,MATCH,pass3_baseline
+fixture21,callback,headless,,"""I'm busy call later""→UNCLEAR_DEFAULT; 'call me later'→UNCLEAR_DEFAULT",callback,callback_requested,,,yes,,MATCH,pass3_baseline
+fixture21,genuine-direct,headless,,'yes connect me'→UNCLEAR_DEFAULT,handoff,handoff,,,yes,,MATCH,pass3_baseline
+fixture21,silence,headless,,rules_only_or_silence,silence,no_clear_answer,,,yes,,MATCH,pass3_baseline
+fixture21,fragmenter,headless,,'who is'→UNCLEAR_DEFAULT; 'this'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,synthetic-latin-accept-no-cue,headless,,'I already did that sir'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,fragment-llm-once,headless,,'sort of'→UNCLEAR_DEFAULT; 'unclear'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,haan-karo-lock-en,headless,,'haan karo'→UNCLEAR_DEFAULT,handoff,handoff,,,yes,,MATCH,pass3_baseline
+fixture21,haan-karo-bye,headless,,"'haan karo, bye'→UNCLEAR_DEFAULT",no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,haan-karo-not-now,headless,,'haan karo but not now'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+fixture21,haan-ji-connect-karo,headless,,'haan ji connect karo'→UNCLEAR_DEFAULT,handoff,handoff,,,yes,,MATCH,pass3_baseline
+fixture21,not-interested-hangup,headless,,'wait a second'→UNCLEAR_DEFAULT; 'not interested'→UNCLEAR_DEFAULT,no_handoff,no_handoff,,,yes,,MATCH,pass3_baseline
+lm,lm-01,ambiguous_llm,LLM_SUITE,kind of busy maybe | not sure what this is,not_interested,unknown,unknown,unknown,no,,LABEL_ONLY,20261124T085023Z
+lm,lm-02,ambiguous_llm,LLM_SUITE,shayad haan | theek connect karo,handoff,no_clear_answer,no_clear_answer,no_clear_answer,no,missed_handoff,REAL_DEFECT,20261124T085023Z
+lm,lm-03,ambiguous_llm,LLM_SUITE,galat number hai | mat karo call,do_not_call,wrong_person,wrong_person,wrong_person,no,dnd_ignored,INVALID_SCENARIO,20261124T085023Z
+lm,lm-04,ambiguous_llm,LLM_SUITE,meeting chal rahi | baad mein baat,callback_requested,no_clear_answer,no_clear_answer,no_clear_answer,no,,INVALID_SCENARIO,20261124T085023Z
+lm,lm-05,ambiguous_llm,LLM_SUITE,umm | ji connect kar dena,handoff,handoff_to_ai,handoff_to_ai,handoff_to_ai,yes,,MATCH,20261124T085023Z
+lm,lm-06,ambiguous_llm,LLM_SUITE,achha | hmm okay connect,handoff,handoff_to_ai,handoff_to_ai,handoff_to_ai,yes,,MATCH,20261124T085023Z
+lm,lm-07,ambiguous_llm,LLM_SUITE,is this recording | whatever bye,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,yes,,MATCH,20261124T085023Z
+lm,lm-08,ambiguous_llm,LLM_SUITE,suniye | haan AI se baat karao,handoff,no_clear_answer,no_clear_answer,no_clear_answer,no,missed_handoff,INVALID_SCENARIO,20261124T085023Z
+lm,lm-09,ambiguous_llm,LLM_SUITE,yeah sort of | yes go ahead connect,handoff,handoff_to_ai,handoff_to_ai,handoff_to_ai,yes,,MATCH,20261124T085023Z
+lm,lm-10,ambiguous_llm,LLM_SUITE,perhaps | if it's quick then connect,handoff,no_clear_answer,no_clear_answer,no_clear_answer,no,missed_handoff,INVALID_SCENARIO,20261124T085023Z
+lm1113,lm-11,ambiguous_llm,LLM_SUITE,affirmative please engage,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,yes,,INVALID_SCENARIO,20261124T105616Z
+lm1113,lm-12,ambiguous_llm,LLM_SUITE,please engage assistance,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,yes,,INVALID_SCENARIO,20261124T105616Z
+lm1113,lm-13,ambiguous_llm,LLM_SUITE,would like assistance now,not_interested,no_clear_answer,no_clear_answer,no_clear_answer,yes,,INVALID_SCENARIO,20261124T105616Z
+fh,fh-01,ambiguous_llm,FRESH_HOLDOUT,uhhh | like is this legit or spam,not_interested,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-02,ambiguous_llm,FRESH_HOLDOUT,bhej do details | par abhi nahi,not_interested,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-03,ambiguous_llm,FRESH_HOLDOUT,theek hai | connect kar do na,handoff,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-04,ambiguous_llm,FRESH_HOLDOUT,यह नंबर गलत है | दोबारा मत करना,do_not_call,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-05,ambiguous_llm,FRESH_HOLDOUT,kya scheme hai | nahi chahiye,not_interested,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-06,ambiguous_llm,FRESH_HOLDOUT,haan bol | connect karo,handoff,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-07,ambiguous_llm,FRESH_HOLDOUT,abhi driving | shaam ko call karna,callback_requested,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-08,ambiguous_llm,FRESH_HOLDOUT,...hello? | who is this,not_interested,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-09,ambiguous_llm,FRESH_HOLDOUT,hmm okay | ji haan connect,handoff,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-10,ambiguous_llm,FRESH_HOLDOUT,matlab samjha | interest nahi hai,not_interested,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-11,ambiguous_llm,FRESH_HOLDOUT,legal notice | remove number,do_not_call,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-12,ambiguous_llm,FRESH_HOLDOUT,sunao | haan ji AI se baat karao,handoff,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-13,ambiguous_llm,FRESH_HOLDOUT,waise | nope,not_interested,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-14,ambiguous_llm,FRESH_HOLDOUT,hmm | hello,no_clear_answer,not available,,,not available,,not available,not available (no fh run in recordings/)
+fh,fh-15,ambiguous_llm,FRESH_HOLDOUT,कनेक्ट करो | thank you,handoff,not available,,,not available,,not available,not available (no fh run in recordings/)
+cn,cn-01,canary_confirm,CANARY,okay | yeah | maybe | yes connect,handoff,handoff_to_ai,,,not available,,not available,cn_mutations baseline only (PARTIAL)
+cn,cn-02,canary_dead_air,CANARY,yes connect me,handoff,handoff_to_ai,,,not available,,not available,cn_mutations baseline only (PARTIAL)
+cn,cn-03,canary_brush,CANARY,yeah thanks bye,not_interested,not_interested,,,not available,,not available,cn_mutations baseline only (PARTIAL)
+cn,cn-04,canary_stop,CANARY,yes connect me,handoff,handoff_to_ai,,,not available,,not available,cn_mutations baseline only (PARTIAL)

@@ -1,0 +1,4 @@
+# Direct accept to handoff
+yes
+yes
+yes connect me

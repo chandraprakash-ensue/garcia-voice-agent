@@ -1,0 +1,54 @@
+{
+  "note": "Redacted fixture from call-20261119-122504. Phone/SID stripped. Ha. misclassified GREETING via LLM; No. hard-exited; hear_you barge ~73ms.",
+  "outcome": "not_interested",
+  "webhook_outcome": "not_interested",
+  "language": "en",
+  "last_state": "hook",
+  "user_phone_number": "+15550001111",
+  "call_sid": "CAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "scripted_turns": [
+    {
+      "state": "greet",
+      "caller": null,
+      "intent": null,
+      "clips": ["greet"]
+    },
+    {
+      "state": "greet",
+      "caller": "Yes.",
+      "intent": "YES_EXPLICIT",
+      "clips": ["hook"],
+      "intent_source": "rules"
+    },
+    {
+      "state": "hook",
+      "caller": "Ha.",
+      "intent": "GREETING",
+      "clips": ["hear_you"],
+      "intent_source": "llm"
+    },
+    {
+      "state": "hook",
+      "caller": "No.",
+      "intent": "NO",
+      "clips": ["goodbye"],
+      "intent_source": "rules"
+    }
+  ],
+  "intent_llm": {
+    "mode": "on",
+    "calls": [
+      {
+        "transcript": "Ha.",
+        "state": "hook",
+        "intent": "GREETING",
+        "confidence": 0.85,
+        "flow_label": "GREETING"
+      }
+    ]
+  },
+  "barge_in": {
+    "clip": "hear_you",
+    "approx_ms_after_start": 73
+  }
+}

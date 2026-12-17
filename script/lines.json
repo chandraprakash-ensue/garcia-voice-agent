@@ -1,0 +1,676 @@
+{
+  "version": 2,
+  "clips": {
+    "greet": {
+      "text": "Hi, this is Garcia from Ensue Soft. Is this a good time to talk?",
+      "tts_text": "Hi, this is Garcia from In-sue Soft. Is this a good time to talk?",
+      "kind": "ask",
+      "states": [
+        "greet"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Opening permission ask."
+    },
+    "hear_you": {
+      "text": "Yes, I can hear you. Go ahead.",
+      "kind": "bank",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Rule-driven bank (not line-router eligible)."
+    },
+    "hear_2": {
+      "text": "Yep, I'm here, go ahead.",
+      "kind": "bank",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Rule-driven bank (not line-router eligible)."
+    },
+    "hear_3": {
+      "text": "Hearing you fine.",
+      "kind": "bank",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Rule-driven bank (not line-router eligible)."
+    },
+    "clarify": {
+      "text": "Sorry, I didn't catch that. Could you say that again?",
+      "kind": "bank",
+      "states": [
+        "greet",
+        "hook",
+        "offer",
+        "pitch",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "continue",
+      "router_allowed": true,
+      "when_to_use": "Did not catch the reply."
+    },
+    "clarify_2": {
+      "text": "Sorry, could you say that one more time?",
+      "kind": "bank",
+      "states": [
+        "greet",
+        "hook",
+        "offer",
+        "pitch",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "continue",
+      "router_allowed": true,
+      "when_to_use": "Second clarify attempt."
+    },
+    "still_there": {
+      "text": "Hello? Are you still there?",
+      "kind": "ask",
+      "states": [
+        "greet",
+        "hook",
+        "offer",
+        "pitch"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Silence ladder."
+    },
+    "speak_up": {
+      "text": "Sorry, the line is a bit faint. Could you speak up a little?",
+      "kind": "ask",
+      "states": [
+        "greet",
+        "hook",
+        "offer",
+        "pitch"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Silence ladder."
+    },
+    "intro_short": {
+      "text": "Just checking, is now a good time for a quick word?",
+      "kind": "ask",
+      "states": [
+        "greet",
+        "hook"
+      ],
+      "yes_means": "continue",
+      "router_allowed": true,
+      "when_to_use": "Short permission re-ask after unclear."
+    },
+    "hook": {
+      "text": "Thanks. Quick heads up, I'm an AI voice assistant. We build voice agents for businesses, and this call is a live demo. Is that okay?",
+      "tts_text": "Thanks. Quick heads up, I'm an A I voice assistant. We build voice agents for businesses, and this call is a live demo. Is that okay?",
+      "kind": "ask",
+      "states": [
+        "hook"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "AI disclosure permission."
+    },
+    "pitch_value": {
+      "text": "Our agents answer calls around the clock, follow up with new leads within seconds, and book appointments. So your team only speaks to people who are ready to talk.",
+      "kind": "ask",
+      "states": [
+        "pitch",
+        "offer"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Value pitch (chained)."
+    },
+    "pitch_demo": {
+      "text": "And since you're already talking to one, you can judge the quality yourself. It takes about two minutes, with no commitment.",
+      "kind": "ask",
+      "states": [
+        "pitch",
+        "offer"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Demo pitch (chained)."
+    },
+    "offer": {
+      "text": "I can connect you with our AI assistant, who can show how this would work for your business. Shall I connect you?",
+      "tts_text": "I can connect you with our A I assistant, who can show how this would work for your business. Shall I connect you?",
+      "kind": "ask",
+      "states": [
+        "offer",
+        "pitch",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Connect-ask ladder."
+    },
+    "offer_short": {
+      "text": "Would you like me to connect you to the AI assistant now?",
+      "tts_text": "Would you like me to connect you to the A I assistant now?",
+      "kind": "ask",
+      "states": [
+        "offer",
+        "pitch",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Connect-ask ladder."
+    },
+    "offer_alt": {
+      "text": "No pressure. Would you rather I connect you for a two minute demo, or send you the details instead?",
+      "kind": "ask",
+      "states": [
+        "offer",
+        "pitch",
+        "send_info"
+      ],
+      "yes_means": "choice",
+      "router_allowed": true,
+      "when_to_use": "Connect-ask ladder."
+    },
+    "offer_final": {
+      "text": "Last one from me. Shall I connect you now, or would a callback later suit you better?",
+      "kind": "ask",
+      "states": [
+        "offer",
+        "pitch",
+        "send_info"
+      ],
+      "yes_means": "choice",
+      "router_allowed": true,
+      "when_to_use": "Connect-ask ladder."
+    },
+    "confirm_connect": {
+      "text": "Shall I connect you to our assistant now? Just say yes if you would like that.",
+      "tts_text": "Shall I connect you to our assistant now? Just say yes if you would like that.",
+      "kind": "ask",
+      "states": [
+        "offer",
+        "pitch",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": false,
+      "when_to_use": "LLM-only accept needs explicit rule-backed yes before handoff."
+    },
+    "connecting": {
+      "text": "Great. Connecting you to our AI assistant now. One moment.",
+      "tts_text": "Great. Connecting you to our A I assistant now. One moment.",
+      "kind": "handoff",
+      "states": [
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Handoff in progress."
+    },
+    "one_moment": {
+      "text": "One moment please.",
+      "kind": "bank",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Rule-driven bank (not line-router eligible)."
+    },
+    "hold_2": {
+      "text": "Sure, take your time. I'm right here.",
+      "kind": "bank",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Rule-driven bank (not line-router eligible)."
+    },
+    "wait_2": {
+      "text": "Just a few more seconds.",
+      "kind": "bank",
+      "states": [
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Rule-driven bank (not line-router eligible)."
+    },
+    "ack_great": {
+      "text": "Great.",
+      "kind": "ack",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Short acknowledgment."
+    },
+    "ack_understood": {
+      "text": "Understood.",
+      "kind": "ack",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Short acknowledgment."
+    },
+    "ack_fair": {
+      "text": "That's fair.",
+      "kind": "ack",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Short acknowledgment."
+    },
+    "ack_thanks": {
+      "text": "Thank you.",
+      "kind": "ack",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Short acknowledgment."
+    },
+    "about": {
+      "text": "This is Garcia, an AI assistant from Ensue Soft. We're an AI engineering company that builds voice agents for business calls. Want to see one in action?",
+      "tts_text": "This is Garcia, an A I assistant from In-sue Soft. We're an A I engineering company that builds voice agents for business calls. Want to see one in action?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "is_this_ai": {
+      "text": "Yes, I'm an AI voice assistant from Ensue Soft. That's exactly what we build, so you're hearing the product right now. Want to see what the full version can do?",
+      "tts_text": "Yes, I'm an A I voice assistant from In-sue Soft. That's exactly what we build, so you're hearing the product right now. Want to see what the full version can do?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "bridge_ai": {
+      "text": "Good question. Our AI assistant can cover that in detail. Shall I connect you?",
+      "tts_text": "Good question. Our A I assistant can cover that in detail. Shall I connect you?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "what_does_it_do": {
+      "text": "In short, it picks up calls, answers questions, qualifies leads, and books appointments, in English and Hindi, any time of day. Would you like to try it?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "how_it_works": {
+      "text": "It's a voice assistant on your phone line. It listens, talks naturally, and passes details to your team. Shall I connect you to see it live?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "price": {
+      "text": "Pricing depends on call volume and what you want it to do, so there's no single number. Our assistant can give you a quick estimate. Shall I connect you?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "industry_fit": {
+      "text": "It works for sales, support, appointments, and reminders across most industries. Our assistant can tailor an example to your business. Shall I connect you?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "already_have": {
+      "text": "That's great. This isn't about replacing it, just a two minute look at what voice can add. Worth a quick look?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "in_house": {
+      "text": "Makes sense. Voice agents usually take the after-hours calls and follow-ups, so your team can focus on the important conversations. Want to hear how that works?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "not_decision_maker": {
+      "text": "No problem. It may be worth a look for whoever handles your calls or sales. Shall I connect you for a two minute overview, or send details you can forward?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "choice",
+      "router_allowed": true,
+      "when_to_use": "Not the decision maker; connect or send details."
+    },
+    "number_source": {
+      "text": "Fair question. Your number came from our business outreach list. If you'd rather not hear from us, just say so. Otherwise, may I show you the demo?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "human_request": {
+      "text": "Understood. I can't transfer you to a person on this call, but I can arrange a callback from our team. Would that work?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "callback",
+      "router_allowed": true,
+      "when_to_use": "Wants a human or callback."
+    },
+    "trust_quality": {
+      "text": "Fair point. I'm the short scripted intro, so the assistant I'd connect you to is fully conversational. Want to try it yourself?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info"
+      ],
+      "yes_means": "connect",
+      "router_allowed": true,
+      "when_to_use": "Objection or product question handler."
+    },
+    "send_info": {
+      "text": "I can have our AI assistant take your details and send you the information. Shall I connect you?",
+      "tts_text": "I can have our A I assistant take your details and send you the information. Shall I connect you?",
+      "kind": "handler",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "details",
+      "router_allowed": true,
+      "when_to_use": "Offer to connect for details/email."
+    },
+    "busy_offer": {
+      "text": "No problem at all. I can call you back later, or send a short summary instead. Which works better?",
+      "kind": "ask",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "choice",
+      "router_allowed": true,
+      "when_to_use": "Busy path: callback vs details."
+    },
+    "callback_ok": {
+      "text": "Understood. We'll call you back at a better time. Thank you.",
+      "kind": "exit",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Callback hangup."
+    },
+    "soft_rebuttal": {
+      "text": "Totally understand. If it's useful later, I can have a short summary sent to you. Would that be alright?",
+      "kind": "ask",
+      "states": [
+        "offer",
+        "pitch"
+      ],
+      "yes_means": "details",
+      "router_allowed": false,
+      "when_to_use": "Soft rebuttal."
+    },
+    "goodbye": {
+      "text": "Thanks for your time. Have a good day. Goodbye.",
+      "kind": "exit",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Polite exit."
+    },
+    "dnd": {
+      "text": "Understood. We won't call this number again. Sorry for the disturbance. Goodbye.",
+      "kind": "exit",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "DND exit."
+    },
+    "wrong_person": {
+      "text": "Sorry about that, I seem to have the wrong number. Thank you, and have a good day. Goodbye.",
+      "kind": "exit",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Wrong number exit."
+    },
+    "no_clear_answer": {
+      "text": "I'm having trouble hearing you, so I'll let you go. We'll try again another time. Thank you, goodbye.",
+      "kind": "exit",
+      "states": [
+        "greet",
+        "hook",
+        "pitch",
+        "offer",
+        "busy",
+        "send_info",
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "No response exit."
+    },
+    "agent_down": {
+      "text": "I'm sorry, the assistant isn't available right now. We'll follow up with you shortly. Thank you, goodbye.",
+      "kind": "handoff",
+      "states": [
+        "connecting"
+      ],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Agent down exit."
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# STT discard at offer (Odia phantom) + full v4 silence ladder (measured chat harness).
+/seed_offer
+/noise ଆଜ୍ଞା।
+/noise हूँ
+/silence 7
+/silence 7
+/silence 7

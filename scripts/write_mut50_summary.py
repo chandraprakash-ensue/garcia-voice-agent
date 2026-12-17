@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Write summary.json from whatever mutation artifacts exist (skip missing)."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from run_scenarios import (  # noqa: E402
+    MUTATION_CANARIES,
+    _load_jsonl,
+    DEFAULT_DATA,
+    detect_hard_fails,
+    mutation_report,
+    scenario_script_lines,
+    run_one_subprocess,
+)
+
+def main() -> int:
+    mut_dir = ROOT / "recordings/chat_scenario_runs/20261124T075349Z_mut50"
+    meta = [s for s in _load_jsonl(DEFAULT_DATA) if not str(s["id"]).startswith("fh-")]
+    baseline = json.loads(
+        (ROOT / "recordings/chat_scenario_runs/20261124T070127Z/summary.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    baseline_by: dict[str, list[dict]] = {}
+    for row in baseline["per_run"]:
+        baseline_by.setdefault(row["scenario_id"], []).append(row)
+
+    # fast finish: connect_policy + confirm_cap only if missing
+    fast = {"disable_connect_policy", "disable_confirm_cap"}
+    for mut_name, mut_body in MUTATION_CANARIES:
+        if mut_name not in fast:
+            continue
+        for sc in meta:
+            art = mut_dir / f"{sc['id']}_mut_{mut_name}.json"
+            if art.is_file():
+                continue
+            run_one_subprocess(scenario_script_lines(sc), art, dry_run=True, mutation=mut_body)
+
+    all_mut: dict[str, list[dict]] = {}
+    for mut_name, _ in MUTATION_CANARIES:
+        rows = []
+        for p in sorted(mut_dir.glob(f"*_mut_{mut_name}.json")):
+            sid = p.name.split("_mut_")[0]
+            sc = next((x for x in meta if x["id"] == sid), None)
+            if not sc:
+                continue
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            ex = sc.get("expect") or {}
+            hf = detect_hard_fails(
+                doc,
+                "",
+                genuine_accept=bool(sc.get("genuine_accept")),
+                expect_handoff=ex.get("handoff"),
+                expected_outcome=sc.get("expected_outcome"),
+            )
+            rows.append(
+                {
+                    "scenario_id": sid,
+                    "mutation": mut_name,
+                    "hard_fails": hf,
+                    "outcome": doc.get("outcome"),
+                }
+            )
+        all_mut[mut_name] = rows
+
+    report = mutation_report(meta, baseline_by, all_mut)
+    summary = {
+        "scenarios_n": 50,
+        "baseline_summary": "recordings/chat_scenario_runs/20261124T070127Z/summary.json",
+        "mutation_canaries": report,
+        "coverage_notes": {
+            "disable_hold_cadence": "partial n=20 in dir; hold-07+ subprocess wall-clock long",
+            "disable_confirm_cap": "often 0 catches — needs confirm-twice script",
+        },
+    }
+    out = mut_dir / "summary.json"
+    out.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Wrote {out}")
+    for k, v in report.items():
+        print(k, v.get("scenario_ids"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

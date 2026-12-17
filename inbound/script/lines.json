@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "clips": {
+    "inbound_greet": {
+      "text": "Hi, thanks for calling Ensue Soft. How can I help you today?",
+      "tts_text": "Hi, thanks for calling In-sue Soft. How can I help you today?",
+      "kind": "ask",
+      "states": ["inbound_greet"],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Immediate inbound welcome played at 0s pickup wait."
+    },
+    "one_moment": {
+      "text": "Just a moment, please.",
+      "kind": "bank",
+      "states": ["connecting"],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Hold reassurance while live inbound AI finishes connecting."
+    },
+    "wait_2": {
+      "text": "Still connecting you, one second.",
+      "kind": "bank",
+      "states": ["connecting"],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Second hold reassurance clip during slow AI connect."
+    },
+    "transferring": {
+      "text": "Sure, let me connect you with someone from our team. One moment.",
+      "kind": "handoff",
+      "states": ["connecting"],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Spoken before Twilio <Dial> fallback transfer to a human."
+    },
+    "agent_down": {
+      "text": "Sorry, our assistant is temporarily unavailable. Please try again shortly.",
+      "kind": "exit",
+      "states": ["connecting"],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Played if the live AI session fails or times out without human fallback."
+    },
+    "goodbye": {
+      "text": "Thanks for calling Ensue Soft. Have a great day. Goodbye.",
+      "tts_text": "Thanks for calling In-sue Soft. Have a great day. Goodbye.",
+      "kind": "exit",
+      "states": ["connecting"],
+      "yes_means": "continue",
+      "router_allowed": false,
+      "when_to_use": "Polite exit for inbound calls."
+    }
+  }
+}

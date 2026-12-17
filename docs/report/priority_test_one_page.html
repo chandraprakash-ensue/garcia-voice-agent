@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Priority test matrix — voice · forwarding · intent</title>
+<style>
+@page { size: A4 landscape; margin: 10mm; }
+body { font-family: system-ui, sans-serif; font-size: 9px; line-height: 1.35; color: #111; margin: 12px; }
+h1 { font-size: 14px; margin: 0 0 4px; }
+.sub { font-size: 9px; color: #444; margin-bottom: 10px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.col { border: 1px solid #ccc; padding: 6px; }
+.col h2 { font-size: 11px; margin: 0 0 6px; color: #1e5a8a; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #ddd; padding: 2px 4px; vertical-align: top; }
+th { background: #eef2f6; text-align: left; }
+.pri { font-weight: 700; }
+.tag { font-size: 8px; color: #666; }
+.kpi { display: flex; gap: 12px; margin-bottom: 8px; font-size: 10px; }
+.kpi span { border: 1px solid #ccc; padding: 4px 8px; }
+.run { margin-top: 8px; border-top: 1px dashed #999; padding-top: 6px; font-size: 9px; }
+@media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+<h1>Priority test matrix (one page)</h1>
+<p class="sub">Branch <strong>calling-reliability-t2</strong> · P1 Agent voice · P2 Forwarding + bidirectional audio · P3 Intent · Fill “Last run” after each chunk.</p>
+
+<div class="kpi" id="kpi-row">
+  <span><strong>P1 Voice:</strong> pass</span>
+  <span><strong>P2 Forward:</strong> pass</span>
+  <span><strong>P3 Intent:</strong> pass</span>
+  <span><strong>Run ID:</strong> 20261125T131426Z</span>
+  <span class="tag no-print">auto-filled by fill_priority_report.py</span>
+</div>
+
+<div class="cols">
+  <div class="col">
+    <h2>P1 — Agent voice (post-handoff)</h2>
+    <table>
+      <tr><th>ID</th><th>What we prove</th><th>How</th><th>Pass</th></tr>
+      <tr><td class="pri">V-01</td><td>Agent audio starts after connecting clip</td><td class="tag">Live</td><td><code>latency_audit.py</code> on <code>call-*.json</code>; handoff after clip_end</td></tr>
+      <tr><td>V-02</td><td>No agent over connecting disclosure</td><td class="tag">Synth</td><td><code>test_handoff_parallel_concurrency.py</code> case I</td></tr>
+      <tr><td>V-03</td><td>Held audio flushes once at release</td><td class="tag">Unit</td><td><code>test_hook_handoff_bridge.py</code> release=1</td></tr>
+      <tr><td>V-04</td><td>Intelligible agent speech (subjective)</td><td class="tag">Live</td><td>Listen <code>twilio.wav</code> after handoff; Sarvam transcript in JSON</td></tr>
+      <tr><td>V-05</td><td>No long dead air after connect</td><td class="tag">Live</td><td>yes→handoff &lt; connecting_ms + 2s slack; agent speaks in transcript</td></tr>
+      <tr><td>V-06</td><td>Barge-in / interrupt on agent</td><td class="tag">Manual</td><td>Live #6; optional <code>test_barge_in_headless.py</code></td></tr>
+    </table>
+    <p class="tag">Chunk 3: live rows 1 &amp; 12 in <code>docs/live_test_plan.md</code>.</p>
+  </div>
+
+  <div class="col">
+    <h2>P2 — Forwarding + listen (both directions)</h2>
+    <table>
+      <tr><th>ID</th><th>What we prove</th><th>How</th><th>Pass</th></tr>
+      <tr><td class="pri">F-01</td><td>Genuine accept → handoff outcome</td><td class="tag">Live</td><td>Live #1 “Yes, connect me”; outcome <code>handoff_to_ai</code></td></tr>
+      <tr><td>F-02</td><td>Sarvam connect + bridge complete</td><td class="tag">Live</td><td><code>agent_connected</code>, <code>handoff_complete</code> in JSON</td></tr>
+      <tr><td>F-03</td><td>Preconnect dedupes dial</td><td class="tag">Live</td><td><code>SARVAM_PRECONNECT=true</code>; single start_agent path</td></tr>
+      <tr><td>F-04</td><td>Parallel dial during connecting</td><td class="tag">Unit</td><td>Cases A–C in parallel concurrency test (188c5cf)</td></tr>
+      <tr><td>F-05</td><td>Caller heard by agent (STT on bridge)</td><td class="tag">Live</td><td>Speak after handoff; user lines in <code>ai_transcript</code> / agent log</td></tr>
+      <tr><td>F-06</td><td>DND / cancel tears down agent</td><td class="tag">Auto</td><td><code>test_handoff_cancel.py</code>, <code>test_stop_agent_exits.py</code></td></tr>
+      <tr><td>F-07</td><td>False handoff = 0 (regression)</td><td class="tag">Auto</td><td><code>run_pass3.py</code> 21 baselines</td></tr>
+      <tr><td>F-08</td><td>Preconnect OFF overlap (unproven live)</td><td class="tag">Staging</td><td>One call <code>SARVAM_PRECONNECT=false</code> + new JSON</td></tr>
+    </table>
+    <p class="tag">Chunk 2: wire headless split callbacks; re-run F-04/F-07.</p>
+  </div>
+
+  <div class="col">
+    <h2>P3 — Intent accuracy</h2>
+    <table>
+      <tr><th>ID</th><th>What we prove</th><th>How</th><th>Pass</th></tr>
+      <tr><td class="pri">I-01</td><td>Rules + 1b block phantom ACCEPT</td><td class="tag">Auto</td><td><code>run_pass3</code> llm-phantom-* baseline no handoff</td></tr>
+      <tr><td>I-02</td><td>confirm_connect cap / two-turn</td><td class="tag">Auto</td><td>confirm-two-turn, confirm_twice canary</td></tr>
+      <tr><td>I-03</td><td>Connect-ask negatives</td><td class="tag">Auto</td><td><code>run_negatives_matrix.py</code>, <code>test_connect_ask_policy.py</code></td></tr>
+      <tr><td>I-04</td><td>Weak vs explicit at offer</td><td class="tag">Auto</td><td>weak-ack-at-connect-ask, genuine-direct, haan-ji-connect-karo</td></tr>
+      <tr><td>I-05</td><td>Brush / trailing bye no handoff</td><td class="tag">Auto</td><td>haan-karo-bye, brush-at-connect-ask</td></tr>
+      <tr><td>I-06</td><td>LLM shadow/on behaviour</td><td class="tag">Auto</td><td><code>test_intent_llm.py</code> (fake map, no spend)</td></tr>
+      <tr><td>I-07</td><td>Scenario50 materially green</td><td class="tag">Report</td><td><code>docs/report/test_cases.csv</code> MATCH rows for accept/DND</td></tr>
+      <tr><td>I-08</td><td>STT noise / Odia phantom</td><td class="tag">Auto</td><td>phantom-odia, hook-hoon in pass3</td></tr>
+    </table>
+    <p class="tag">Chunk 4: export pass3 summary into CSV era column.</p>
+  </div>
+</div>
+
+<div class="run no-print">
+  <strong>Chunk 6 — full automation gate:</strong>
+  <code>cd ensue-voice; python scripts/priority/run_priority_gates.py</code>
+  (P2 unit + F-04 parallel + P3 intent + KPI fill). <code>--skip-parallel</code>, <code>--fast</code> skips pass3.
+</div>
+
+<div class="run">
+  <strong>Chunk 7 — after live call:</strong>
+  <code>python scripts/priority/run_live_call_gate.py recordings/call-&lt;id&gt;.json --refresh-priority</code>
+</div>
+
+<p class="sub" style="margin-top:8px">Weekly: <code>run_weekly_priority.py</code> · After live only: <code>run_post_live_workflow.py --latest</code></p>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Weak okay then go ahead at confirm
+yes
+yes
+okay
+go ahead

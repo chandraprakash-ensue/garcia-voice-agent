@@ -1,0 +1,13 @@
+{
+  "started_at": "2026-11-23T12:07:00+00:00",
+  "outcome": "not_interested",
+  "scripted_turns": [
+    {"state": "offer", "caller": "not interested", "clips": ["goodbye"], "t_ms": 3000}
+  ],
+  "call": {
+    "events": [
+      {"event": "preconnect_start", "t_ms": 2000},
+      {"event": "call_close", "t_ms": 4000}
+    ]
+  }
+}

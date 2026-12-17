@@ -1,0 +1,8 @@
+# busy_offer then silence ladder (post step-3 listen reset)
+busy right now
+/silence 8
+/silence 8
+/silence 8
+/silence 8
+/silence 8
+/hangup

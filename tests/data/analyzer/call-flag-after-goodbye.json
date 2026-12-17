@@ -1,0 +1,13 @@
+{
+  "started_at": "2026-11-23T12:05:00+00:00",
+  "outcome": "not_interested",
+  "scripted_turns": [
+    {"state": "hook", "caller": "No.", "clips": ["goodbye"], "t_ms": 1000}
+  ],
+  "call": {"events": [{"event": "call_close", "t_ms": 2000}]},
+  "transcript": [
+    {"role": "user", "text": "No.", "source": "script", "t_ms": 900},
+    {"role": "assistant", "text": "goodbye", "source": "clip", "t_ms": 1000},
+    {"role": "assistant", "text": "one_more_thing", "source": "clip", "t_ms": 1200}
+  ]
+}
