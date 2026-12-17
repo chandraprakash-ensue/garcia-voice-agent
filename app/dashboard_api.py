@@ -21,6 +21,7 @@ from call_store import (
     log_dashboard_sync_status,
     on_dialout_initiated,
 )
+from server_registry import list_servers, request_public_base, self_server
 
 _basic = HTTPBasic(auto_error=False)
 
@@ -202,16 +203,19 @@ def register_dashboard_routes(app) -> None:
     )
 
     direction = call_direction()
-    server_id = "inbound" if direction == "inbound" else "chandra"
-    server_name = os.getenv(
-        "VOICE_AGENT_NAME",
-        "Inbound-TollFree" if direction == "inbound" else "Chandra-server",
-    ).strip() or ("Inbound-TollFree" if direction == "inbound" else "Chandra-server")
+    identity = self_server()
+    server_id = str(identity["id"])
+    server_name = str(identity["label"])
 
     @app.on_event("startup")
     async def _dashboard_startup_log() -> None:
         require_admin_configured()
         log_dashboard_sync_status()
+
+    @app.get("/api/servers")
+    async def api_servers(request: Request) -> dict[str, object]:
+        """Servers the dashboard should list. This process, plus DASHBOARD_SERVERS peers."""
+        return {"servers": list_servers(fallback_api_url=request_public_base(request))}
 
     @app.get("/health")
     async def health() -> dict[str, object]:
@@ -341,4 +345,5 @@ def register_dashboard_routes(app) -> None:
             return DialoutResponse(
                 call_sid=result["call_sid"],
                 to_number=result["to_number"],
+                server=server_id,
             )

@@ -223,7 +223,9 @@ if not PLAY_RECORDINGS and CALL_DIRECTION == "inbound":
 elif SCRIPT_VOICE == "tts":
     from tts_clip_set import build_tts_clip_set_sync
 
-    logger.info(f"script voice=tts flow={SCRIPT_FLOW}")
+    from speech_config import script_tts_provider
+
+    logger.info(f"script voice=tts flow={SCRIPT_FLOW} tts={script_tts_provider()}")
     CLIPS = build_tts_clip_set_sync(
         SCRIPT_LINES, TTS_CACHE, script_flow=SCRIPT_FLOW, names=_ACTIVE_CLIPS
     )
@@ -256,7 +258,7 @@ else:
             tts_fill = ("confirm_connect",)
             logger.warning(
                 "confirm_connect.wav missing under audio/en; "
-                "will synthesize via Sarvam TTS at startup (CONFIRM_CONNECT_TTS_FALLBACK)"
+                "will synthesize it with SCRIPT_TTS_PROVIDER at startup"
             )
         elif missing_v4:
             raise RuntimeError(
@@ -448,23 +450,38 @@ def _sarvam_stt(api_key: str, clock: ConnectClock | None):
     return _background_sarvam_stt(api_key, settings, clock)
 
 
-def _clip_stt(clock: ConnectClock | None):
-    """Transcript for the recorded opening. The live agent has its own ears."""
-    sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
-    if sarvam_key:
-        return _sarvam_stt(sarvam_key, clock)
-    groq_key = os.getenv("GROQ_API_KEY", "").strip()
-    if groq_key:
-        from pipecat.services.groq.stt import GroqSTTService
+def _groq_stt():
+    from pipecat.services.groq.stt import GroqSTTService
 
-        return GroqSTTService(
-            api_key=groq_key,
-            settings=GroqSTTService.Settings(model="whisper-large-v3-turbo"),
-        )
-    raise RuntimeError(
-        "PLAY_RECORDINGS=true with VOICE_PROVIDER=elevenlabs needs "
-        "SARVAM_API_KEY or GROQ_API_KEY to transcribe the recorded opening."
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    if not groq_key:
+        raise RuntimeError("SCRIPT_STT_PROVIDER=groq requires GROQ_API_KEY")
+    return GroqSTTService(
+        api_key=groq_key,
+        settings=GroqSTTService.Settings(model="whisper-large-v3-turbo"),
     )
+
+
+def _clip_stt(clock: ConnectClock | None):
+    """Transcript for the recorded opening. The live agent has its own ears.
+
+    SCRIPT_STT_PROVIDER chooses sarvam, elevenlabs, or groq. Intent labeling
+    still uses INTENT_LLM_MODEL on Sarvam, whatever produced the text.
+    """
+    from speech_config import script_stt_provider
+
+    choice = script_stt_provider()
+    logger.info(f"Opening STT provider: {choice}")
+    if choice == "elevenlabs":
+        from elevenlabs_opening_stt import build_opening_stt
+
+        return build_opening_stt()
+    if choice == "groq":
+        return _groq_stt()
+    sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
+    if not sarvam_key:
+        raise RuntimeError("SCRIPT_STT_PROVIDER=sarvam requires SARVAM_API_KEY")
+    return _sarvam_stt(sarvam_key, clock)
 
 
 def build_voice_services(clock: ConnectClock | None = None):
@@ -505,7 +522,7 @@ def build_voice_services(clock: ConnectClock | None = None):
         from pipecat.services.sarvam.tts import SarvamTTSService
 
         api_key = _require_key("SARVAM_API_KEY")
-        stt = _sarvam_stt(api_key, clock)
+        stt = _clip_stt(clock)
         tts = SarvamTTSService(
             api_key=api_key,
             settings=SarvamTTSService.Settings(

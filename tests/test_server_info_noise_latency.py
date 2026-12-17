@@ -32,6 +32,8 @@ def test_server_info_and_no_secret_leaks() -> None:
         os.environ,
         {
             "VOICE_PROVIDER": "sarvam",
+            "SCRIPT_STT_PROVIDER": "sarvam",
+            "SCRIPT_TTS_PROVIDER": "sarvam",
             "SARVAM_API_KEY": "super-secret-sarvam-key-123",
             "TWILIO_AUTH_TOKEN": "super-secret-twilio-token-456",
             "ADMIN_PASSWORD": "super-secret-admin-pw-789",

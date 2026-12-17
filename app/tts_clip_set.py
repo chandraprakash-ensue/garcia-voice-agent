@@ -1,7 +1,9 @@
-"""Build a ClipSet from English script lines via Sarvam TTS + disk cache.
+"""Build a ClipSet from English script lines via the configured TTS + disk cache.
 
-Populates clips["en"] only. ClipSet.get(name, "hi") falls back to English.
-No mid-call HTTP: everything is synthesized (or loaded from cache) at startup.
+SCRIPT_TTS_PROVIDER=sarvam uses Sarvam Bulbul. elevenlabs uses the ElevenLabs
+TTS API and ELEVENLABS_TTS_VOICE_ID. Populates clips["en"] only.
+ClipSet.get(name, "hi") falls back to English.
+No mid-call HTTP on the happy path: clips are synthesized or loaded at startup.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from clip_set import (
     clip_names_for_flow,
 )
 from script_voice import ScriptLines, load_script_lines
-from sarvam_tts import SarvamTTSError, settings, synthesize
+from speech_config import missing_tts_requirement, opening_tts
 
 CACHE_SCHEMA_VERSION = "1"
 DEFAULT_CONCURRENCY = 3
@@ -133,7 +135,7 @@ async def _one_clip(
         async with sem:
             raw = await synth(tts_string, clip_name=name)
         if not raw or len(raw) % 2:
-            raise SarvamTTSError(f"clip {name}: synthesized PCM empty or odd-length")
+            raise RuntimeError(f"clip {name}: synthesized PCM empty or odd-length")
         write_cache_atomic(path, raw)
         source = "synth"
     else:
@@ -162,14 +164,17 @@ async def build_tts_clip_set(
     """Load JSON, fill cache, normalize, return ClipSet (English only)."""
     required = names if names is not None else clip_names_for_flow(script_flow)
     lines = load_script_lines(script_path, script_flow=script_flow, required_names=required)
-    cfg = settings()
-    if not cfg["api_key"] and synthesize_fn is None:
-        raise RuntimeError("SCRIPT_VOICE=tts requires SARVAM_API_KEY")
+    provider, cfg, default_synth = opening_tts()
+    if synthesize_fn is None:
+        missing = missing_tts_requirement(provider, cfg)
+        if missing:
+            raise RuntimeError(missing)
+    logger.info(f"Clip TTS provider={provider} model={cfg['model']} speaker={cfg['speaker']}")
     cache = Path(cache_dir)
     cache.mkdir(parents=True, exist_ok=True)
     limit = concurrency or int(os.getenv("SARVAM_TTS_CONCURRENCY", str(DEFAULT_CONCURRENCY)) or DEFAULT_CONCURRENCY)
     sem = asyncio.Semaphore(max(1, limit))
-    synth = synthesize_fn or synthesize
+    synth = synthesize_fn or default_synth
 
     tasks = [
         _one_clip(name, lines, cache, cfg, sem, synth) for name in required
@@ -218,13 +223,15 @@ def fill_clip_set_tts_clips_sync(
 
     async def _run() -> None:
         lines = load_script_lines(script_path, script_flow=script_flow, required_names=names)
-        cfg = settings()
-        if not cfg["api_key"] and synthesize_fn is None:
-            raise RuntimeError("TTS fill requires SARVAM_API_KEY")
+        provider, cfg, default_synth = opening_tts()
+        if synthesize_fn is None:
+            missing = missing_tts_requirement(provider, cfg)
+            if missing:
+                raise RuntimeError(missing)
         cache = Path(cache_dir)
         cache.mkdir(parents=True, exist_ok=True)
         sem = asyncio.Semaphore(1)
-        synth = synthesize_fn or synthesize
+        synth = synthesize_fn or default_synth
         for name in names:
             try:
                 _name, pcm, _stats = await _one_clip(name, lines, cache, cfg, sem, synth)
@@ -245,14 +252,14 @@ async def synthesize_clip_runtime(
     *,
     synthesize_fn: SynthesizeFn | None = None,
 ) -> bytes | None:
-    """One clip at call time from cache or Sarvam (returns None if unavailable)."""
-    cfg = settings()
-    if not cfg["api_key"] and synthesize_fn is None:
+    """One clip at call time from cache or the configured TTS (None if unavailable)."""
+    provider, cfg, default_synth = opening_tts()
+    if synthesize_fn is None and missing_tts_requirement(provider, cfg):
         return None
     cache = Path(cache_dir)
     cache.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(1)
-    synth = synthesize_fn or synthesize
+    synth = synthesize_fn or default_synth
     try:
         _name, pcm, _ = await _one_clip(name, script_lines, cache, cfg, sem, synth)
         return pcm

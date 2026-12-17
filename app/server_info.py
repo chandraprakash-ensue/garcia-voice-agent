@@ -127,27 +127,55 @@ def version_metadata(*, refresh: bool = False) -> dict[str, str | None]:
     return dict(meta)
 
 
+def _opening_speech() -> tuple[str, str, str]:
+    """STT label, TTS label, and speaker for the scripted opening."""
+    from speech_config import script_stt_provider, script_tts_provider
+
+    stt_choice = script_stt_provider()
+    tts_choice = script_tts_provider()
+    if stt_choice == "elevenlabs":
+        model = os.getenv("ELEVENLABS_STT_MODEL", "scribe_v2").strip() or "scribe_v2"
+        stt = f"{model} (ElevenLabs)"
+    elif stt_choice == "groq":
+        stt = "whisper-large-v3-turbo (Groq)"
+    else:
+        stt = "saaras:v4 (Sarvam)"
+    if tts_choice == "elevenlabs":
+        model = os.getenv("ELEVENLABS_TTS_MODEL", "eleven_multilingual_v2").strip() or "eleven_multilingual_v2"
+        speaker = (
+            os.getenv("ELEVENLABS_TTS_VOICE_ID", "").strip()
+            or os.getenv("ELEVENLABS_VOICE_ID", "").strip()
+            or "unset"
+        )
+        tts = f"{model} (ElevenLabs)"
+    else:
+        model = os.getenv("SARVAM_TTS_MODEL", "bulbul:v4-flash").strip() or "bulbul:v4-flash"
+        speaker = os.getenv("SARVAM_TTS_SPEAKER_EN", "simran_en_customer").strip() or "simran_en_customer"
+        tts = f"{model} (Sarvam)"
+    return stt, tts, speaker
+
+
 def _describe_models(provider: str, play_recordings: bool) -> dict[str, Any]:
-    sarvam_tts_model = os.getenv("SARVAM_TTS_MODEL", "bulbul:v4-flash").strip() or "bulbul:v4-flash"
-    sarvam_speaker = os.getenv("SARVAM_TTS_SPEAKER_EN", "simran_en_customer").strip() or "simran_en_customer"
     intent_llm_mode = (os.getenv("INTENT_LLM", "shadow") or "shadow").strip().lower()
     intent_llm_model = os.getenv("INTENT_LLM_MODEL", "sarvam-105b-conversations").strip() or "sarvam-105b-conversations"
     line_router_mode = (os.getenv("LINE_ROUTER", "off") or "off").strip().lower()
     line_router_max = _env_int("LINE_ROUTER_MAX", 4)
+    opening_stt, opening_tts, opening_speaker = _opening_speech()
 
     if provider == "sarvam":
-        stt = "saaras:v4 (Sarvam)" if play_recordings else "Sarvam Agent built-in STT"
+        stt = opening_stt if play_recordings else "Sarvam Agent built-in STT"
         llm = "Sarvam Dashboard Agent"
-        tts = f"{sarvam_tts_model} (Sarvam)"
-        tts_speaker = sarvam_speaker
+        tts = opening_tts if play_recordings else "Sarvam Agent built-in TTS"
+        tts_speaker = opening_speaker
     elif provider == "elevenlabs":
-        if play_recordings:
-            stt = "saaras:v4 (Sarvam)" if os.getenv("SARVAM_API_KEY", "").strip() else "whisper-large-v3-turbo (Groq)"
-        else:
-            stt = "ElevenLabs Agent built-in STT"
+        stt = opening_stt if play_recordings else "ElevenLabs Agent built-in STT"
         llm = "ElevenLabs Conversational AI"
-        tts = f"{sarvam_tts_model} (script) / ElevenLabs (live)"
-        tts_speaker = sarvam_speaker
+        tts = (
+            f"{opening_tts} / ElevenLabs agent (live)"
+            if play_recordings
+            else "ElevenLabs Agent built-in TTS"
+        )
+        tts_speaker = opening_speaker
     else:
         stt = "whisper-large-v3-turbo (Groq)"
         llm = "openai/gpt-oss-120b (Groq)"
