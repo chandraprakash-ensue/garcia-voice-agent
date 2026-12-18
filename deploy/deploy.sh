@@ -57,11 +57,25 @@ DASHBOARD_DOMAIN="$(host_of "$DASHBOARD_CORS_ORIGINS")"
 LETSENCRYPT_EMAIL="$(env_get LETSENCRYPT_EMAIL "$SE")"
 CLIENT_PANEL_DIR="$(env_get CLIENT_PANEL_DIR "$SE")"
 CLIENT_PANEL_DIR="${CLIENT_PANEL_DIR:-$(cd "$SERVER_DIR/.." && pwd)/client-panel}"
+
+# First non-empty KEY across the client-panel env files, in Vite's priority order.
+client_env_get() {
+  local key="$1" f v
+  for f in .env.production.local .env.local .env.production .env; do
+    [[ -f "$CLIENT_PANEL_DIR/$f" ]] || continue
+    v="$(env_get "$key" "$CLIENT_PANEL_DIR/$f")"
+    if [[ -n "$v" ]]; then printf '%s' "$v"; return 0; fi
+  done
+}
+
+# Dashboard Supabase settings: server/.env first, then client-panel's own .env.
 VITE_SUPABASE_URL="$(env_get VITE_SUPABASE_URL "$SE")"
+VITE_SUPABASE_URL="${VITE_SUPABASE_URL:-$(client_env_get VITE_SUPABASE_URL)}"
 VITE_SUPABASE_URL="${VITE_SUPABASE_URL:-$(env_get SUPABASE_DASHBOARD_URL "$SE")}"
 VITE_SUPABASE_URL="${VITE_SUPABASE_URL:-$(env_get SUPABASE_URL "$SE")}"
 VITE_SUPABASE_ANON_KEY="$(env_get VITE_SUPABASE_ANON_KEY "$SE")"
 VITE_SUPABASE_ANON_KEY="${VITE_SUPABASE_ANON_KEY:-$(env_get SUPABASE_ANON_KEY "$SE")}"
+VITE_SUPABASE_ANON_KEY="${VITE_SUPABASE_ANON_KEY:-$(client_env_get VITE_SUPABASE_ANON_KEY)}"
 
 step "Checking server/.env"
 problems=()
@@ -72,12 +86,12 @@ problems=()
   || problems+=("DASHBOARD_CORS_ORIGINS=https://dashboard.yourdomain.com")
 [[ -z "$INBOUND_TWILIO_PUBLIC_URL" || "$INBOUND_TWILIO_PUBLIC_URL" == https://* ]] \
   || problems+=("INBOUND_TWILIO_PUBLIC_URL=https://inbound.yourdomain.com   (or leave it out to skip the inbound agent)")
-[[ "$LETSENCRYPT_EMAIL" == *@* ]] \
-  || problems+=("LETSENCRYPT_EMAIL=you@yourdomain.com   (Let's Encrypt expiry notices)")
+[[ -z "$LETSENCRYPT_EMAIL" || "$LETSENCRYPT_EMAIL" == *@* ]] \
+  || problems+=("LETSENCRYPT_EMAIL=you@yourdomain.com   (optional; leave it out for no expiry emails)")
 [[ "$VITE_SUPABASE_URL" == https://* ]] \
   || problems+=("SUPABASE_DASHBOARD_URL=https://<project>.supabase.co   (or VITE_SUPABASE_URL)")
 if [[ -z "$VITE_SUPABASE_ANON_KEY" ]]; then
-  problems+=("VITE_SUPABASE_ANON_KEY=<Supabase anon / publishable key>   (public; used by the dashboard)")
+  problems+=("VITE_SUPABASE_ANON_KEY=<Supabase anon / publishable key>   (in server/.env or $CLIENT_PANEL_DIR/.env; the dashboard needs it)")
 elif is_secret_supabase_key "$VITE_SUPABASE_ANON_KEY"; then
   problems+=("VITE_SUPABASE_ANON_KEY holds a service-role/secret key. Use the anon (publishable) key: this value is public.")
 fi
@@ -168,11 +182,17 @@ done
 
 if (( ${#missing[@]} )); then
   step "Requesting TLS certificates for: ${missing[*]}"
+  if [[ -n "$LETSENCRYPT_EMAIL" ]]; then
+    certbot_contact=(--email "$LETSENCRYPT_EMAIL")
+  else
+    echo "  (no LETSENCRYPT_EMAIL: registering without an email, so no expiry notices)"
+    certbot_contact=(--register-unsafely-without-email)
+  fi
   envsubst '${ALL_DOMAINS}' < "$DEPLOY_DIR/nginx/00-common.conf.template" > "$tmp_conf"
   install_site "$tmp_conf"
   for d in "${missing[@]}"; do
     sudo certbot certonly --webroot -w /var/www/certbot -d "$d" \
-      --email "$LETSENCRYPT_EMAIL" --agree-tos --non-interactive
+      "${certbot_contact[@]}" --agree-tos --non-interactive
   done
 fi
 
