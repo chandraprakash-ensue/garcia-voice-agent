@@ -16,6 +16,8 @@ def main() -> None:
     from inbound.dev_bridge import register_dev_bridge_routes  # noqa: E402
     from inbound.webhook import register_inbound_routes  # noqa: E402
 
+import utils.transport
+import utils.session
     # Pipecat's runner looks for `bot` on sys.modules["__main__"].
     globals()["bot"] = agent.bot
     main_mod = sys.modules.get("__main__")
