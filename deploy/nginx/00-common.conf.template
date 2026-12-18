@@ -1,0 +1,21 @@
+# Rendered by deploy/deploy.sh. Do not edit the copy in /etc/nginx.
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+# Port 80: Let's Encrypt challenges, then redirect everything to HTTPS.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${ALL_DOMAINS};
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}

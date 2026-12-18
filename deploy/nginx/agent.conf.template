@@ -1,0 +1,54 @@
+# Public host Twilio calls for one voice process. Rendered once per agent.
+# Only the paths Twilio needs are open. The dashboard API is reached through the
+# dashboard host instead, so /api and /dialout are not exposed here.
+
+server {
+    # 'listen ... http2' form: Ubuntu 24.04 ships nginx 1.24 (no 'http2 on').
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name ${AGENT_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${AGENT_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${AGENT_DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    client_max_body_size 1m;
+
+    # Twilio Media Streams: /ws and /ws/<token>. Calls can last a long time.
+    location ~ ^/ws(/[^/]+)?$ {
+        proxy_pass http://127.0.0.1:${AGENT_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    # Twilio webhooks: /twilio/inbound and /twilio/recording.
+    # Host must match TWILIO_PUBLIC_URL or signature checks fail.
+    location ^~ /twilio/ {
+        proxy_pass http://127.0.0.1:${AGENT_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 60s;
+    }
+
+    location = /health {
+        proxy_pass http://127.0.0.1:${AGENT_PORT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    location / {
+        return 404;
+    }
+}
