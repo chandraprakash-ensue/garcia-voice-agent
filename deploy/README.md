@@ -87,14 +87,11 @@ ADMIN_PASSWORD=
 # Lets the dashboard list the inbound agent, through the dashboard host.
 DASHBOARD_SERVERS=[{"id":"inbound-server","label":"Inbound","agent_slug":"inbound-server","api_url":"https://dashboard.example.com/voice/inbound","direction":"inbound"}]
 
-# Used only by deploy.sh.
-LETSENCRYPT_EMAIL=you@example.com
-# The Supabase anon (publishable) key. It is built into the public dashboard,
-# so it must never be a service-role key; deploy.sh refuses one.
-VITE_SUPABASE_ANON_KEY=
-# Optional. Defaults: SUPABASE_DASHBOARD_URL, and ../client-panel.
-# VITE_SUPABASE_URL=https://<project>.supabase.co
-# CLIENT_PANEL_DIR=/opt/voice-agent/client-panel
+# Optional, used only by deploy.sh:
+# LETSENCRYPT_EMAIL=you@example.com       # certificate expiry notices; none if left out
+# VITE_SUPABASE_ANON_KEY=...              # if client-panel/.env doesn't already have it
+# VITE_SUPABASE_URL=https://<project>.supabase.co   # default: SUPABASE_DASHBOARD_URL
+# CLIENT_PANEL_DIR=/opt/voice-agent/client-panel    # default: ../client-panel
 
 # Recordings go to S3 (create the bucket in ap-south-1 first).
 KEEP_LOCAL_RECORDINGS=false
@@ -107,6 +104,11 @@ RECORDING_S3_SECRET_KEY=
 ```bash
 chmod 600 /opt/voice-agent/server/.env
 ```
+
+The dashboard needs the Supabase **anon** key at build time. `deploy.sh` looks
+for `VITE_SUPABASE_ANON_KEY` in `server/.env`, then in `client-panel/.env`.
+Put it in either one. It ends up in the public JavaScript, so `deploy.sh`
+refuses a service-role key.
 
 `deploy.sh` checks these values first and stops with a list of anything that is
 missing, before it builds anything. Write each line as `KEY=value`, with no
