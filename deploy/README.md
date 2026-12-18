@@ -57,26 +57,27 @@ git clone <client-panel-repo-url> client-panel
 
 Clone the reviewed commits fresh. Don't copy a working folder from a laptop.
 
-## 4. Configuration
+## 4. Configuration: `server/.env`
 
-### `server/deploy/deploy.env`
+All settings live in one file, `server/.env`. docker compose and `deploy.sh`
+both read it.
 
 ```bash
-cp server/deploy/deploy.env.example server/deploy/deploy.env
-nano server/deploy/deploy.env
+cp /opt/voice-agent/server/.env.production.example /opt/voice-agent/server/.env
+nano /opt/voice-agent/server/.env
 ```
 
-### `server/.env`
-
-Start from `.env.production.example` and use **newly rotated** keys. Then add the
-deployment values, replacing `example.com` with your domains:
+Replace every `CHANGE_ME` with **newly rotated** keys. Then set these values,
+replacing `example.com` with your domains. Edit the line if it already exists
+rather than adding a second copy.
 
 ```dotenv
 APP_ENV=production
 ENV=production
 
+# deploy.sh takes the three domains from these URLs.
 TWILIO_PUBLIC_URL=https://voice.example.com
-INBOUND_TWILIO_PUBLIC_URL=https://inbound.example.com
+INBOUND_TWILIO_PUBLIC_URL=https://inbound.example.com    # leave out to skip the inbound agent
 DASHBOARD_CORS_ORIGINS=https://dashboard.example.com
 
 # Long random values, e.g.  openssl rand -hex 24
@@ -85,6 +86,15 @@ ADMIN_PASSWORD=
 
 # Lets the dashboard list the inbound agent, through the dashboard host.
 DASHBOARD_SERVERS=[{"id":"inbound-server","label":"Inbound","agent_slug":"inbound-server","api_url":"https://dashboard.example.com/voice/inbound","direction":"inbound"}]
+
+# Used only by deploy.sh.
+LETSENCRYPT_EMAIL=you@example.com
+# The Supabase anon (publishable) key. It is built into the public dashboard,
+# so it must never be a service-role key; deploy.sh refuses one.
+VITE_SUPABASE_ANON_KEY=
+# Optional. Defaults: SUPABASE_DASHBOARD_URL, and ../client-panel.
+# VITE_SUPABASE_URL=https://<project>.supabase.co
+# CLIENT_PANEL_DIR=/opt/voice-agent/client-panel
 
 # Recordings go to S3 (create the bucket in ap-south-1 first).
 KEEP_LOCAL_RECORDINGS=false
@@ -95,11 +105,12 @@ RECORDING_S3_SECRET_KEY=
 ```
 
 ```bash
-chmod 600 server/.env server/deploy/deploy.env
+chmod 600 /opt/voice-agent/server/.env
 ```
 
-`deploy.sh` checks these values and stops with a list of anything that is
-missing or does not match `deploy.env`.
+`deploy.sh` checks these values first and stops with a list of anything that is
+missing, before it builds anything. Write each line as `KEY=value`, with no
+spaces around `=`.
 
 Never put `VITE_ADMIN_USERNAME` or `VITE_ADMIN_PASSWORD` in any client-panel
 `.env` file. Vite bakes `VITE_*` values into the public JavaScript, and

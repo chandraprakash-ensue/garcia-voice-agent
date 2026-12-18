@@ -30,40 +30,65 @@ env_get() {
 basic_b64() { printf '%s:%s' "$1" "$2" | base64 -w0; }
 
 # ---------------------------------------------------------------- settings
-[[ -f "$DEPLOY_DIR/deploy.env" ]] || die "Create deploy/deploy.env from deploy/deploy.env.example"
-[[ -f "$SERVER_DIR/.env" ]] || die "Create server/.env with the production values (see deploy/README.md)"
-
-DE="$DEPLOY_DIR/deploy.env"
+# Everything comes from server/.env, the same file docker compose reads.
 SE="$SERVER_DIR/.env"
-VOICE_DOMAIN="$(env_get VOICE_DOMAIN "$DE")"
-INBOUND_DOMAIN="$(env_get INBOUND_DOMAIN "$DE")"
-DASHBOARD_DOMAIN="$(env_get DASHBOARD_DOMAIN "$DE")"
-LETSENCRYPT_EMAIL="$(env_get LETSENCRYPT_EMAIL "$DE")"
-CLIENT_PANEL_DIR="$(env_get CLIENT_PANEL_DIR "$DE")"
-VITE_SUPABASE_URL="$(env_get VITE_SUPABASE_URL "$DE")"
-VITE_SUPABASE_ANON_KEY="$(env_get VITE_SUPABASE_ANON_KEY "$DE")"
+[[ -f "$SE" ]] || die "Create server/.env with the production values (see deploy/README.md)"
 
-for v in VOICE_DOMAIN DASHBOARD_DOMAIN LETSENCRYPT_EMAIL CLIENT_PANEL_DIR VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY; do
-  [[ -n "${!v}" ]] || die "$v is empty in deploy/deploy.env"
-done
-[[ -f "$CLIENT_PANEL_DIR/package.json" ]] || die "No client-panel checkout at $CLIENT_PANEL_DIR"
+# https://host[/path] -> host
+host_of() { local u="${1#*://}"; u="${u%%/*}"; printf '%s' "${u%%,*}"; }
 
-# ------------------------------------------------- check server/.env values
-step "Checking server/.env against deploy.env"
+# True when a Supabase key is a secret/service-role key, which must never be
+# baked into the public dashboard bundle.
+is_secret_supabase_key() {
+  local key="$1" payload
+  [[ "$key" == sb_secret_* ]] && return 0
+  [[ "$key" == *.*.* ]] || return 1
+  payload="$(printf '%s' "$key" | cut -d. -f2 | tr '_-' '/+')"
+  while (( ${#payload} % 4 )); do payload+="="; done
+  printf '%s' "$payload" | base64 -d 2>/dev/null | grep -q '"role"[[:space:]]*:[[:space:]]*"service_role"'
+}
+
+TWILIO_PUBLIC_URL="$(env_get TWILIO_PUBLIC_URL "$SE")"
+INBOUND_TWILIO_PUBLIC_URL="$(env_get INBOUND_TWILIO_PUBLIC_URL "$SE")"
+DASHBOARD_CORS_ORIGINS="$(env_get DASHBOARD_CORS_ORIGINS "$SE")"
+VOICE_DOMAIN="$(host_of "$TWILIO_PUBLIC_URL")"
+INBOUND_DOMAIN="$(host_of "$INBOUND_TWILIO_PUBLIC_URL")"
+DASHBOARD_DOMAIN="$(host_of "$DASHBOARD_CORS_ORIGINS")"
+LETSENCRYPT_EMAIL="$(env_get LETSENCRYPT_EMAIL "$SE")"
+CLIENT_PANEL_DIR="$(env_get CLIENT_PANEL_DIR "$SE")"
+CLIENT_PANEL_DIR="${CLIENT_PANEL_DIR:-$(cd "$SERVER_DIR/.." && pwd)/client-panel}"
+VITE_SUPABASE_URL="$(env_get VITE_SUPABASE_URL "$SE")"
+VITE_SUPABASE_URL="${VITE_SUPABASE_URL:-$(env_get SUPABASE_DASHBOARD_URL "$SE")}"
+VITE_SUPABASE_URL="${VITE_SUPABASE_URL:-$(env_get SUPABASE_URL "$SE")}"
+VITE_SUPABASE_ANON_KEY="$(env_get VITE_SUPABASE_ANON_KEY "$SE")"
+VITE_SUPABASE_ANON_KEY="${VITE_SUPABASE_ANON_KEY:-$(env_get SUPABASE_ANON_KEY "$SE")}"
+
+step "Checking server/.env"
 problems=()
 [[ "$(env_get APP_ENV "$SE")" == "production" ]] || problems+=("APP_ENV=production")
-[[ "$(env_get TWILIO_PUBLIC_URL "$SE")" == "https://$VOICE_DOMAIN" ]] \
-  || problems+=("TWILIO_PUBLIC_URL=https://$VOICE_DOMAIN")
-[[ "$(env_get DASHBOARD_CORS_ORIGINS "$SE")" == *"https://$DASHBOARD_DOMAIN"* ]] \
-  || problems+=("DASHBOARD_CORS_ORIGINS=https://$DASHBOARD_DOMAIN")
+[[ "$TWILIO_PUBLIC_URL" == https://* && -n "$VOICE_DOMAIN" ]] \
+  || problems+=("TWILIO_PUBLIC_URL=https://voice.yourdomain.com      (outbound agent's public host)")
+[[ "$DASHBOARD_CORS_ORIGINS" == https://* && -n "$DASHBOARD_DOMAIN" ]] \
+  || problems+=("DASHBOARD_CORS_ORIGINS=https://dashboard.yourdomain.com")
+[[ -z "$INBOUND_TWILIO_PUBLIC_URL" || "$INBOUND_TWILIO_PUBLIC_URL" == https://* ]] \
+  || problems+=("INBOUND_TWILIO_PUBLIC_URL=https://inbound.yourdomain.com   (or leave it out to skip the inbound agent)")
+[[ "$LETSENCRYPT_EMAIL" == *@* ]] \
+  || problems+=("LETSENCRYPT_EMAIL=you@yourdomain.com   (Let's Encrypt expiry notices)")
+[[ "$VITE_SUPABASE_URL" == https://* ]] \
+  || problems+=("SUPABASE_DASHBOARD_URL=https://<project>.supabase.co   (or VITE_SUPABASE_URL)")
+if [[ -z "$VITE_SUPABASE_ANON_KEY" ]]; then
+  problems+=("VITE_SUPABASE_ANON_KEY=<Supabase anon / publishable key>   (public; used by the dashboard)")
+elif is_secret_supabase_key "$VITE_SUPABASE_ANON_KEY"; then
+  problems+=("VITE_SUPABASE_ANON_KEY holds a service-role/secret key. Use the anon (publishable) key: this value is public.")
+fi
+[[ -f "$CLIENT_PANEL_DIR/package.json" ]] \
+  || problems+=("CLIENT_PANEL_DIR=/path/to/client-panel   (no checkout at $CLIENT_PANEL_DIR)")
 
 OUT_USER="$(env_get ADMIN_USERNAME "$SE")"
 OUT_PASS="$(env_get ADMIN_PASSWORD "$SE")"
 [[ -n "$OUT_USER" && -n "$OUT_PASS" ]] || problems+=("ADMIN_USERNAME and ADMIN_PASSWORD (long random values)")
 
 if [[ -n "$INBOUND_DOMAIN" ]]; then
-  [[ "$(env_get INBOUND_TWILIO_PUBLIC_URL "$SE")" == "https://$INBOUND_DOMAIN" ]] \
-    || problems+=("INBOUND_TWILIO_PUBLIC_URL=https://$INBOUND_DOMAIN")
   [[ "$(env_get DASHBOARD_SERVERS "$SE")" == *"https://$DASHBOARD_DOMAIN/voice/inbound"* ]] \
     || problems+=("DASHBOARD_SERVERS=[{\"id\":\"inbound-server\",\"label\":\"Inbound\",\"agent_slug\":\"inbound-server\",\"api_url\":\"https://$DASHBOARD_DOMAIN/voice/inbound\",\"direction\":\"inbound\"}]")
   IN_USER="$(env_get INBOUND_ADMIN_USERNAME "$SE")"; IN_USER="${IN_USER:-$OUT_USER}"
