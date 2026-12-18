@@ -1,4 +1,6 @@
 # Secrets
+.env
+.env.*
 !.env.example
 !.env.production.example
 production.env
@@ -16,6 +18,7 @@ voice-agent-poc/
 
 # Local editor and OS files
 .idea/
+.vscode/
 .DS_Store
 Thumbs.db
 
@@ -56,5 +59,3 @@ docs/report/f08_preconnect_ab.html
 # Legacy CallFlow-only sim outputs (regenerate locally if needed)
 tests/sim/legacy/runs/
 tests/sim/calibration/p*.json
-config.bat
-node_modules
