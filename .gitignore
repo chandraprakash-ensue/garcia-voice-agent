@@ -59,6 +59,3 @@ docs/report/f08_preconnect_ab.html
 # Legacy CallFlow-only sim outputs (regenerate locally if needed)
 tests/sim/legacy/runs/
 tests/sim/calibration/p*.json
-
-# EC2 deploy settings (domains, Supabase anon key)
-deploy/deploy.env
