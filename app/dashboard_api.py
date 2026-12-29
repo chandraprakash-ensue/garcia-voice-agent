@@ -126,6 +126,8 @@ def _twiml_for(
     from_number: str,
     customer_name: str,
     company_name: str,
+    stream_token: str | None = None,
+    recording_callback: str | None = None,
 ) -> str:
     from ws_auth import mint_ws_token, ws_auth_required
 
@@ -135,14 +137,15 @@ def _twiml_for(
     safe_name = html.escape(customer_name, quote=True)
     safe_company = html.escape(company_name, quote=True)
     ws_path = "/ws"
-    if ws_auth_required():
-        ws_path = f"/ws/{html.escape(mint_ws_token(), quote=True)}"
+    if stream_token or ws_auth_required():
+        ws_path = f"/ws/{html.escape(stream_token or mint_ws_token(), quote=True)}"
+    callback = html.escape(recording_callback, quote=True) if recording_callback else f"https://{safe_host}/twilio/recording"
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         "<Response>\n"
         "  <Start>\n"
         '    <Recording channels="dual" trim="do-not-trim"\n'
-        f'               recordingStatusCallback="https://{safe_host}/twilio/recording"\n'
+        f'               recordingStatusCallback="{callback}"\n'
         '               recordingStatusCallbackEvent="completed" />\n'
         "  </Start>\n"
         "  <Connect>\n"
@@ -165,6 +168,11 @@ def _default_from_number() -> str:
     return from_number
 
 
+def create_twilio_call(account_sid, auth_token, to_number, from_number, twiml, *, http_client=None, **kwargs):
+    client = TwilioClient(account_sid, auth_token, http_client=http_client)
+    return client.calls.create(to=to_number, from_=from_number, twiml=twiml, **kwargs)
+
+
 async def _make_twilio_call(req: DialoutRequest) -> dict[str, str]:
     account_sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
     auth_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
@@ -180,8 +188,7 @@ async def _make_twilio_call(req: DialoutRequest) -> dict[str, str]:
         customer_name=req.customer_name,
         company_name=req.company_name,
     )
-    client = TwilioClient(account_sid, auth_token)
-    call = client.calls.create(to=req.to_number, from_=from_number, twiml=twiml)
+    call = create_twilio_call(account_sid, auth_token, req.to_number, from_number, twiml)
     logger.info(f"Dial-out Chandra call_sid={call.sid} to={req.to_number}")
     return {"call_sid": call.sid, "to_number": req.to_number, "from_number": from_number}
 

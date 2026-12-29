@@ -409,7 +409,7 @@ class ScriptedIntro(FrameProcessor):
 
             discard_reason = stt_gate_discard_reason(frame.text)
             if discard_reason:
-                logger.info(f"STT noise during {self._phase}; ignored: {frame.text!r}")
+                logger.debug(f"STT noise during {self._phase}; ignored")
                 if self._call_log is not None:
                     self._call_log.event(
                         "stt_gate",
@@ -427,7 +427,7 @@ class ScriptedIntro(FrameProcessor):
             if self._phase == "playing" and self.playing_clip == "greet":
                 if self._pickup_greeting(frame.text):
                     logger.info(
-                        f"Pickup greeting {frame.text!r} ignored; {self.playing_clip} continues"
+                        f"Pickup greeting ignored; {self.playing_clip} continues"
                     )
                     if self._call_log is not None:
                         self._call_log.say(
@@ -442,14 +442,14 @@ class ScriptedIntro(FrameProcessor):
                 else:
                     why = "after the guard" if self._pending_hard else f"after {self.playing_clip}"
                     logger.info(
-                        f"Caller said {frame.text!r} ({label}) during {self.playing_clip}; "
+                        f"Caller intent ({label}) during {self.playing_clip}; "
                         f"applied {why}"
                     )
                 return
             if self._phase == "playing" and self.playing_clip == "hook":
                 if self._pickup_greeting(frame.text) and classify(frame.text) != "HEAR_CHECK":
                     logger.info(
-                        f"Pickup greeting {frame.text!r} ignored; {self.playing_clip} continues"
+                        f"Pickup greeting ignored; {self.playing_clip} continues"
                     )
                     if self._call_log is not None:
                         self._call_log.say(
@@ -464,7 +464,7 @@ class ScriptedIntro(FrameProcessor):
                 else:
                     why = "after the guard" if self._pending_hard else f"after {self.playing_clip}"
                     logger.info(
-                        f"Caller said {frame.text!r} ({label}) during {self.playing_clip}; "
+                        f"Caller intent ({label}) during {self.playing_clip}; "
                         f"applied {why}"
                     )
                 return
@@ -476,6 +476,13 @@ class ScriptedIntro(FrameProcessor):
                 self._cancel_timer()
                 if self._phase == "playing":
                     self._barge_in_interrupted = True
+                    from java_api import java_mode
+                    if java_mode() and self.turns and self.turns[-1].get("turn_index"):
+                        from java_history import history
+                        history().turn({"call_sid": self._call_log._dashboard_call_sid, "interrupted": True},
+                                       self.turns[-1]["turn_index"])
+                        self.turns[-1]["barge_in_interrupted"] = True
+                        self._barge_in_interrupted = False
                     self._play_gen += 1
                     await self._cut_recording()
                     await self.broadcast_interruption()
@@ -632,7 +639,7 @@ class ScriptedIntro(FrameProcessor):
 
         discard_reason = stt_gate_discard_reason(text)
         if discard_reason:
-            logger.info(f"STT noise discarded: {text!r}")
+            logger.debug("STT noise discarded")
             if self._call_log is not None:
                 self._call_log.event(
                     "stt_gate",
@@ -998,7 +1005,7 @@ class ScriptedIntro(FrameProcessor):
         logger.info(
             f"Transition: {state} + {self._flow.label} ({source}) -> clips {list(step.clips)} "
             f"then {step.then} outcome {step.outcome} next {self._flow.state} "
-            f"({self._flow.language}, caller {text!r})"
+            f"({self._flow.language})"
         )
         if router_clip:
             self._note_router_guess(
@@ -1113,7 +1120,7 @@ class ScriptedIntro(FrameProcessor):
             return None, "rules"
         self._note_intent_guess(text, state, last_clip, guess, mode="on", used=True)
         logger.info(
-            f"Intent LLM on: {text!r} -> {guess['intent']} "
+            f"Intent LLM result: {guess['intent']} "
             f"({guess['confidence']:.2f}) used as {override}"
         )
         return override, "llm"
@@ -1446,7 +1453,9 @@ class ScriptedIntro(FrameProcessor):
         try:
             from call_store import persist_turn_from_latency_async
 
-            persist_turn_from_latency_async(record)
+            index = persist_turn_from_latency_async(record)
+            if index is not None:
+                turn["turn_index"] = index
         except Exception as exc:
             logger.debug(f"dashboard turn latency skipped: {exc}")
 

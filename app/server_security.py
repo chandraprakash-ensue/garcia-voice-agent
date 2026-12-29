@@ -9,7 +9,11 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import os
+from java_api import java_mode
+from ws_auth import authenticated_sid
 import urllib.parse
 from typing import Any, Callable
 
@@ -73,14 +77,15 @@ def _ws_request_url(scope: dict[str, Any], headers: dict[str, str]) -> str:
 class SecurityGateASGI:
     """Outermost ASGI gate enforcing playground disabling and /ws auth."""
 
-    def __init__(self, app: Callable[..., Any]) -> None:
+    def __init__(self, app: Callable[..., Any], *, outbound: bool = False) -> None:
         self.app = app
+        self.outbound = outbound
 
     async def __call__(self, scope: dict[str, Any], receive: Callable[..., Any], send: Callable[..., Any]) -> None:
         scope_type = scope.get("type")
         if scope_type == "http":
             path = scope.get("path") or ""
-            if not playground_enabled() and is_playground_path(path):
+            if (java_mode() or not playground_enabled()) and is_playground_path(path):
                 body = b'{"detail":"Not Found"}'
                 await send(
                     {
@@ -99,12 +104,12 @@ class SecurityGateASGI:
 
         if scope_type == "websocket":
             path = scope.get("path") or ""
-            if not playground_enabled() and (path == "/ws-client" or path.startswith("/ws-client/")):
+            if (java_mode() or not playground_enabled()) and (path == "/ws-client" or path.startswith("/ws-client/")):
                 logger.warning(f"Rejected disabled playground WebSocket path={path}")
                 await send({"type": "websocket.close", "code": 4003})
                 return
 
-            if (path == "/ws" or path.startswith("/ws/")) and ws_auth_required():
+            if (path == "/ws" or path.startswith("/ws/")) and (java_mode() or ws_auth_required()):
                 headers = _headers_dict(scope)
                 stream_token = path[len("/ws/") :] if path.startswith("/ws/") else None
                 qs = scope.get("query_string") or b""
@@ -120,11 +125,46 @@ class SecurityGateASGI:
                     stream_token=stream_token,
                     query_token=query_token,
                 )
-                if not ok:
-                    logger.warning(f"Rejected unauthorized /ws connection ({reason}) path={path}")
+                if not ok or (java_mode() and reason != "ws_token"):
+                    logger.warning(f"Rejected unauthorized /ws connection ({reason})")
                     await send({"type": "websocket.close", "code": 4003})
                     return
 
+                if java_mode():
+                    sid = authenticated_sid(stream_token or query_token or "")
+                    if not sid:
+                        await send({"type": "websocket.close", "code": 4003})
+                        return
+                    original = receive
+                    checked = False
+
+                    async def bound_receive():
+                        nonlocal checked
+                        message = await original()
+                        if not checked and message["type"] == "websocket.receive":
+                            try:
+                                event = json.loads(message.get("text") or message.get("bytes") or "")
+                                if event.get("event") == "connected":
+                                    return message
+                                start = event["start"]
+                                from java_history import history
+                                if event.get("event") != "start" or start.get("accountSid") != os.environ["TWILIO_ACCOUNT_SID"]:
+                                    raise ValueError("Mismatched stream")
+                                if self.outbound:
+                                    from outbound import bind_media
+                                    await asyncio.to_thread(bind_media, sid, start["callSid"], start["accountSid"])
+                                else:
+                                    if start.get("callSid") != sid:
+                                        raise ValueError("Mismatched stream")
+                                    history().context(sid)
+                                checked = True
+                            except (ValueError, TypeError, KeyError, AttributeError, RuntimeError, DeliveryError):
+                                await send({"type": "websocket.close", "code": 4003})
+                                return {"type": "websocket.disconnect", "code": 4003}
+                        return message
+
+                    from java_api import DeliveryError
+                    receive = bound_receive
             await self.app(scope, receive, send)
             return
 

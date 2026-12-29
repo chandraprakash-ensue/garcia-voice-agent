@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
+from java_api import java_mode, now_iso
 from loguru import logger
 
 _lock = threading.Lock()
@@ -35,7 +36,7 @@ class CallState:
 
 
 def _enabled() -> bool:
-    return bool(_supabase_url() and _service_key())
+    return not java_mode() and bool(_supabase_url() and _service_key())
 
 
 def _supabase_url() -> str:
@@ -349,8 +350,11 @@ def flush_pending_writes(timeout: float = 3.0) -> None:
         pass
 
 
-def persist_turn_from_latency_async(record: dict[str, Any]) -> None:
+def persist_turn_from_latency_async(record: dict[str, Any]) -> int | None:
     """Non-blocking background turn persistence (preserves FIFO order per call)."""
+    if java_mode():
+        from java_history import history
+        return history().turn(record)
     if not _enabled() or not record.get("call_sid"):
         return
     try:
@@ -359,8 +363,12 @@ def persist_turn_from_latency_async(record: dict[str, Any]) -> None:
         logger.debug(f"Background turn submit skipped: {exc}")
 
 
-def persist_transcript_line_async(call_sid: str, role: str, content: str) -> None:
+def persist_transcript_line_async(call_sid: str, role: str, content: str, offset_ms=None) -> None:
     """Non-blocking background transcript persistence (preserves FIFO seq order)."""
+    if java_mode():
+        from java_history import history
+        history().line(call_sid, role, content, offset_ms)
+        return
     if not _enabled() or not call_sid or not (content or "").strip():
         return
     try:
@@ -493,6 +501,10 @@ def latency_metrics_snapshot() -> dict[str, object]:
 
 
 def on_call_connected(call_sid: str, context: dict[str, str]) -> None:
+    if java_mode():
+        from java_history import history
+        history().enqueue(call_sid, "update", {"status": "CONNECTED", "answeredAt": now_iso()}, "connect")
+        return
     if not call_sid or not _enabled():
         return
     direction = (

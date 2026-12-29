@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import html
+from java_api import DeliveryError, java_mode
 import os
 
 from fastapi import Request, Response
@@ -79,6 +81,22 @@ def build_inbound_twiml(
 def register_inbound_routes(app) -> None:
     """Attach POST /twilio/inbound for incoming Twilio Toll-Free / DID calls."""
 
+    if java_mode():
+        @app.post("/twilio/status")
+        async def progress_callback(request: Request) -> Response:
+            from java_history import history
+            params = {key: str(value) for key, value in (await request.form()).items()}
+            valid, _ = verify_twilio_http_request(dict(request.headers), str(request.url), request.url.path, params)
+            if not valid:
+                return Response(status_code=403)
+            try:
+                await asyncio.to_thread(history().status, params)
+            except (KeyError, ValueError, TypeError):
+                return Response(status_code=400)
+            except DeliveryError as exc:
+                return Response(status_code=503 if exc.retryable else 403)
+            return Response(status_code=204)
+
     @app.post("/twilio/inbound")
     async def twilio_inbound_webhook(request: Request) -> Response:
         form = await request.form()
@@ -90,7 +108,7 @@ def register_inbound_routes(app) -> None:
             params,
         )
         if not ok:
-            if reason == "account_mismatch" or _inbound_signature_strict():
+            if java_mode() or reason == "account_mismatch" or _inbound_signature_strict():
                 logger.warning(f"Twilio inbound webhook rejected ({reason})")
                 return Response(content="forbidden", status_code=403, media_type="text/plain")
             logger.warning("Twilio inbound webhook signature did not match (STRICT_TWILIO_SIGNATURE=false)")
@@ -99,10 +117,19 @@ def register_inbound_routes(app) -> None:
         called = params.get("To", "").strip()
         call_sid = params.get("CallSid", "").strip()
         try:
-            host = _twiml_host_for_request(request)
+            host = public_host() if java_mode() else _twiml_host_for_request(request)
         except ValueError as exc:
             logger.error(f"Inbound TwiML host unresolved: {exc}")
             return Response(content=str(exc), status_code=500, media_type="text/plain")
+
+        if java_mode():
+            from java_history import history
+            try:
+                await asyncio.to_thread(history().register, params)
+            except DeliveryError as exc:
+                return Response(status_code=503 if exc.retryable else 403)
+            except (KeyError, ValueError):
+                return Response(status_code=400)
 
         token = mint_ws_token(call_sid)
         record_flag = os.getenv("TWILIO_RECORD_CALLS", "true").strip().lower() not in (

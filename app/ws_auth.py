@@ -111,6 +111,13 @@ def verify_ws_token(
     return True
 
 
+def authenticated_sid(token: str) -> str:
+    """Read the SID only after verify_twilio_ws_request consumed this token."""
+    encoded = token.split(".", 1)[0]
+    data = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+    return str(data.get("sid", ""))
+
+
 def verify_twilio_ws_signature(
     headers: dict[str, str],
     request_url: str,
