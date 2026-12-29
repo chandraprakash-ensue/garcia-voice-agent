@@ -138,9 +138,10 @@ class CallLog:
                 try:
                     from call_store import persist_transcript_line_async
 
-                    persist_transcript_line_async(self._dashboard_call_sid, db_role, text)
+                    persist_transcript_line_async(self._dashboard_call_sid, db_role, text, max(0, int(t_ms)))
                 except Exception:
-                    pass
+                    from loguru import logger
+                    logger.error("Could not journal transcript line")
         return row
 
     def stamp(self, row: dict) -> dict:
