@@ -45,6 +45,7 @@ from pipecat.transports.smallwebrtc.transport import SmallWebRTCClient
 from pipecat.transports.websocket.fastapi import FastAPIWebsocketParams
 
 from call_log import CallLog, note_process
+from java_api import java_mode
 from call_teardown import teardown_live_agent
 from call_recorder import CallRecorder
 from call_timing import CloseReason, ConnectClock
@@ -674,6 +675,7 @@ class SarvamAgentBridge(FrameProcessor):
         self._live_user_text: str = ""
         self._live_interrupted: bool = False
         self._live_pending_turn: dict | None = None
+        self._last_persisted_turn = None
 
     def _mark_live_user_speech_end(self) -> None:
         self._flush_live_turn()
@@ -743,7 +745,7 @@ class SarvamAgentBridge(FrameProcessor):
         try:
             from call_store import persist_turn_from_latency_async
 
-            persist_turn_from_latency_async(turn)
+            self._last_persisted_turn = persist_turn_from_latency_async(turn)
         except Exception as exc:
             logger.debug(f"live turn latency persist skipped: {exc}")
 
@@ -872,7 +874,14 @@ class SarvamAgentBridge(FrameProcessor):
         self._cancel_prebuffer_task()
         self._turn_prebuffer.clear()
         self._speaking = False
-        self._live_interrupted = True
+        if java_mode() and self._live_pending_turn is not None:
+            self._live_pending_turn["interrupted"] = True
+        elif java_mode() and self._last_persisted_turn:
+            from java_history import history
+            history().turn({"call_sid": self._call_log._dashboard_call_sid, "interrupted": True},
+                           self._last_persisted_turn)
+        else:
+            self._live_interrupted = True
         self._flush_live_turn()
         await self._reset_out_resamplers()
         await self.broadcast_interruption()
@@ -997,7 +1006,7 @@ class SarvamAgentBridge(FrameProcessor):
             if not text:
                 return
             role = "assistant" if msg.role == Role.BOT else "user"
-            logger.info(f"Sarvam voice agent ({role}): {text}")
+            logger.debug(f"Sarvam voice agent ({role})")
             self._transcript.append({"role": role, "content": text})
             if self._call_log is not None:
                 self._call_log.say(role, text, "agent")
@@ -1167,8 +1176,10 @@ class SarvamAgentBridge(FrameProcessor):
 class ElevenLabsAgentBridge(SarvamAgentBridge):
     """Same call audio path as Sarvam. The speaker is an ElevenLabs agent."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, runtime=None, company_name=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self._runtime = runtime
+        self._company_name = company_name
         self._agent_name = "ElevenLabs"
 
     async def start_agent(self, handoff: dict | None = None) -> bool:
@@ -1181,7 +1192,8 @@ class ElevenLabsAgentBridge(SarvamAgentBridge):
         self._clock = clock
         clock.mark("start_agent")
         key = os.getenv("ELEVENLABS_API_KEY", "").strip()
-        agent_id = os.getenv("ELEVENLABS_AGENT_ID", "").strip()
+        from agent_runtime import conversation_id
+        agent_id = conversation_id(self._runtime)
         missing = [
             name
             for name, value in (
@@ -1205,6 +1217,8 @@ class ElevenLabsAgentBridge(SarvamAgentBridge):
             if LANGUAGE_LOCK in ("en", "hi")
             else str(handoff.get("language", "en"))
         )
+        if self._runtime is not None:
+            language = self._runtime.language
         variables = {
             "language": language,
             "last_state": str(handoff.get("last_state", "")),
@@ -1217,6 +1231,8 @@ class ElevenLabsAgentBridge(SarvamAgentBridge):
             # closes the ElevenLabs session, and we then hang up the phone.
             "user_phone_number": self._caller_phone,
         }
+        if self._runtime is not None:
+            variables.update(self._runtime.greeting_variables(self._company_name))
         if CALL_DIRECTION == "inbound":
             variables["call_direction"] = "inbound"
 
@@ -1236,7 +1252,7 @@ class ElevenLabsAgentBridge(SarvamAgentBridge):
             await self._on_utterance_audio(pcm)
 
         async def on_transcript(role: str, text: str) -> None:
-            logger.info(f"ElevenLabs voice agent ({role}): {text}")
+            logger.debug(f"ElevenLabs voice agent ({role})")
             self._transcript.append({"role": role, "content": text})
             if self._call_log is not None:
                 self._call_log.say(role, text, "agent")
@@ -1379,11 +1395,17 @@ async def bot(runner_args: RunnerArguments):
     )
     vad = VADProcessor(vad_analyzer=make_silero(vad_params))
     clock.mark("VAD ready (model already loaded)")
-    stt, llm, tts = build_voice_services(clock)
+    managed = None
+    if java_mode() and CALL_DIRECTION == "outbound":
+        from outbound import call_context
+        managed = await asyncio.to_thread(call_context, _call_sid(runner_args))
+    play_recordings = PLAY_RECORDINGS and managed is None
+    stt, llm, tts = (None, None, None) if managed else build_voice_services(clock)
     clock.mark("STT service constructed" if stt is not None else "STT skipped")
 
-    provider = VOICE_PROVIDER
-    messages = [{"role": "system", "content": AI_SYSTEM_PROMPT}]
+    provider = "elevenlabs" if managed else VOICE_PROVIDER
+    prompt = managed.runtime.systemPrompt if managed else AI_SYSTEM_PROMPT
+    messages = [{"role": "system", "content": prompt}]
     context = LLMContext(messages)
     context_aggregator = LLMContextAggregatorPair(context)
     # One source rate for the whole call. The output transport rejects a change.
@@ -1538,12 +1560,17 @@ async def bot(runner_args: RunnerArguments):
             return await _deserialize(data)
 
         serializer.deserialize = _deserialize_and_note_stop
-    phone = _caller_phone(runner_args)
-    remember_phone(recordings, _call_sid(runner_args), phone)
+    phone = managed.to_number if managed else _caller_phone(runner_args)
+    if java_mode():
+        from java_history import history
+        history().context(_call_sid(runner_args))
+    else:
+        remember_phone(recordings, _call_sid(runner_args), phone)
     bridge_cls = ElevenLabsAgentBridge if provider == "elevenlabs" else SarvamAgentBridge
     bridge = bridge_cls(
         messages, recorder=recorder, playback_rate=playback_rate, call_log=call_log,
         caller_phone=phone,
+        **({"runtime": managed.runtime, "company_name": managed.company_name} if managed else {}),
     )
     bridge._clock = clock
 
@@ -1596,7 +1623,7 @@ async def bot(runner_args: RunnerArguments):
                 return False
             intro.outcome = "agent_unavailable"
             intro.flow.outcome = "agent_unavailable"
-            if PLAY_RECORDINGS:
+            if play_recordings:
                 await intro.say("agent_down")
             else:
                 await _play_clip_fallback("agent_down")
@@ -1629,7 +1656,7 @@ async def bot(runner_args: RunnerArguments):
 
     async def on_transfer():
         clock.mark("transfer question starting")
-        if PLAY_RECORDINGS and SARVAM_PRECONNECT and provider in ("sarvam", "elevenlabs"):
+        if play_recordings and SARVAM_PRECONNECT and provider in ("sarvam", "elevenlabs"):
             fields = intro.flow.handoff_fields()
             fields["last_state"] = intro.flow.state
             clock.mark("preconnect started")
@@ -1691,7 +1718,7 @@ async def bot(runner_args: RunnerArguments):
     if provider in ("sarvam", "elevenlabs"):
         # The dashboard voice agent does the talking. Nothing here can speak
         # a local prompt over it. With clips off, the agent is the whole call.
-        if PLAY_RECORDINGS:
+        if play_recordings:
             steps = [
                 transport.input(),
                 *noise_steps,
@@ -1777,7 +1804,7 @@ async def bot(runner_args: RunnerArguments):
         folder_id = call_sid or stem
         # The Twilio file can arrive before this record exists. Attach it now
         # if it is already on disk; the callback fills it in otherwise.
-        twilio_recording = link_pending(recordings, stem, call_sid)
+        twilio_recording = None if java_mode() else link_pending(recordings, stem, call_sid)
         remote_recording = None
         twilio_path = recordings / f"{call_sid}.wav" if call_sid else None
         if twilio_recording and twilio_path is not None and twilio_path.exists():
@@ -1808,7 +1835,12 @@ async def bot(runner_args: RunnerArguments):
             twilio_recording=twilio_recording,
             local_recording=recording,
         )
-        json_path = _write_call_record(recordings, stem, record)
+        if java_mode():
+            from java_history import history
+            await asyncio.to_thread(history().finish, call_sid, record)
+            json_path = None
+        else:
+            json_path = _write_call_record(recordings, stem, record)
         # Wait for Twilio's file before uploading, so the JSON in the bucket
         # names the recording. The callback uploads and then deletes the copies.
         # If the file is already here, do that now.
@@ -1839,6 +1871,8 @@ async def bot(runner_args: RunnerArguments):
                 "twilio_recording": twilio_recording,
             }
         )
+        if java_mode():
+            return
         try:
             from call_store import (
                 backfill_scripted_turns,
@@ -1891,14 +1925,14 @@ async def bot(runner_args: RunnerArguments):
                 provider=provider,
                 play_recordings=PLAY_RECORDINGS,
             )
-        elif PLAY_RECORDINGS:
+        elif play_recordings:
             clock.mark("caller connected; waiting for pickup hello")
             logger.info("Caller connected")
             # Run in the background so this handler doesn't block while clips play.
             asyncio.create_task(intro.start())
         else:
             clock.mark("caller connected; recordings off, voice agent starting")
-            logger.info("Caller connected; PLAY_RECORDINGS is off")
+            logger.info("Caller connected; starting the voice agent directly")
             intro._phase = "ai"
             if provider in ("sarvam", "elevenlabs"):
                 # Drop caller audio until the agent socket is up. Do not let it
@@ -1952,7 +1986,10 @@ def serve(*, extra_route_registrars=()) -> None:
 
         if host in ("localhost", "127.0.0.1"):
             host = "0.0.0.0"
-        return _run(SecurityGateASGI(app), host=host, port=port, **kwargs)
+        if java_mode():
+            kwargs["access_log"] = False
+        return _run(SecurityGateASGI(app, outbound=java_mode() and CALL_DIRECTION == "outbound"),
+                    host=host, port=port, **kwargs)
 
     uvicorn.run = _bind_all_interfaces
     sys.argv = [sys.argv[0], *_browser_host(sys.argv[1:])]
@@ -1961,7 +1998,17 @@ def serve(*, extra_route_registrars=()) -> None:
     from pipecat.runner.run import app, main
     from twilio_recording import register_route
 
-    register_dashboard_routes(app)
+    if java_mode():
+        from history_signer import start_signer
+        import java_history
+        java_history.start()
+        if CALL_DIRECTION == "outbound":
+            from outbound import start
+            start_signer(outbound=start(app))
+        else:
+            start_signer()
+    else:
+        register_dashboard_routes(app)
     register_route(app)
     for registrar in extra_route_registrars:
         registrar(app)
@@ -1974,5 +2021,5 @@ if __name__ == "__main__":
         from inbound.dev_bridge import register_dev_bridge_routes
         from inbound.webhook import register_inbound_routes
 
-        registrars = (register_inbound_routes, register_dev_bridge_routes)
+        registrars = (register_inbound_routes,) if java_mode() else (register_inbound_routes, register_dev_bridge_routes)
     serve(extra_route_registrars=registrars)

@@ -22,8 +22,12 @@ def main() -> None:
     if main_mod is not None:
         setattr(main_mod, "bot", agent.bot)
 
-    require_admin_configured()
-    agent.serve(extra_route_registrars=(register_inbound_routes, register_dev_bridge_routes))
+    from java_api import java_mode
+    if java_mode():
+        agent.serve(extra_route_registrars=(register_inbound_routes,))
+    else:
+        require_admin_configured()
+        agent.serve(extra_route_registrars=(register_inbound_routes, register_dev_bridge_routes))
 
 
 if __name__ == "__main__":

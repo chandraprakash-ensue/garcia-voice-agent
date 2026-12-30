@@ -30,6 +30,9 @@ def append_turn_latency(record: dict[str, Any]) -> None:
     if not _enabled():
         return
     path = _log_path()
+    from java_api import java_mode
+    if java_mode():
+        record = {k: v for k, v in record.items() if k not in ("agent_text", "user_text")}
     line = json.dumps(record, ensure_ascii=False) + "\n"
     try:
         with _lock:

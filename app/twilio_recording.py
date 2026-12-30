@@ -4,7 +4,9 @@ Twilio records what the phone played and posts here when the file is ready.
 That file is the call as heard. The local WAV is a separate mix.
 """
 
+import asyncio
 import base64
+from java_api import DeliveryError, java_mode
 import hashlib
 import hmac
 import json
@@ -249,8 +251,18 @@ def register_route(app, directory: Path | None = None) -> None:
                 "Twilio recording signature did not match. "
                 "Set TWILIO_PUBLIC_URL to the https tunnel host if this repeats."
             )
-            if strict_twilio_signature_required():
+            if java_mode() or strict_twilio_signature_required():
                 return _text(403, "forbidden")
+
+        if java_mode():
+            from java_history import history
+            try:
+                await asyncio.to_thread(history().recording, params)
+            except (ValueError, KeyError):
+                return _text(400, "bad recording")
+            except DeliveryError as exc:
+                return _text(503 if exc.retryable else 403, "unavailable")
+            return _text(200, "ok")
 
         status = params.get("RecordingStatus", "")
         if status != "completed":
