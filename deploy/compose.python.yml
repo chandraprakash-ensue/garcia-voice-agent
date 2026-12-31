@@ -1,0 +1,23 @@
+# Production overlay for ../docker-compose.yml. deploy.sh adds it with -f.
+services:
+  agent:
+    # Loopback only: nginx is the public entry point. The Java-to-Python
+    # listener (7861) is reached over voice-net and is not published at all.
+    ports: !override
+      - "127.0.0.1:7860:7860"
+    environment:
+      CALL_HISTORY_MODE: java
+      JAVA_BACKEND_URL: http://agent-server:8081
+    networks: [default, voice]
+
+  inbound-agent:
+    ports: !override
+      - "127.0.0.1:7862:7860"
+    environment:
+      JAVA_BACKEND_URL: http://agent-server:8081
+    networks: [default, voice]
+
+networks:
+  voice:
+    external: true
+    name: voice-net

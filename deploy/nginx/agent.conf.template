@@ -1,6 +1,5 @@
 # Public host Twilio calls for one voice process. Rendered once per agent.
-# Only the paths Twilio needs are open. The dashboard API is reached through the
-# dashboard host instead, so /api and /dialout are not exposed here.
+# Only the paths Twilio needs are open.
 
 server {
     # 'listen ... http2' form: Ubuntu 24.04 ships nginx 1.24 (no 'http2 on').
@@ -30,7 +29,8 @@ server {
         proxy_send_timeout 3600s;
     }
 
-    # Twilio webhooks: /twilio/inbound and /twilio/recording.
+    # Twilio webhooks: /twilio/inbound, /twilio/status, /twilio/recording and
+    # /twilio/outbound/<call>/<kind>.
     # Host must match TWILIO_PUBLIC_URL or signature checks fail.
     location ^~ /twilio/ {
         proxy_pass http://127.0.0.1:${AGENT_PORT};
@@ -40,12 +40,6 @@ server {
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_read_timeout 60s;
-    }
-
-    location = /health {
-        proxy_pass http://127.0.0.1:${AGENT_PORT};
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto https;
     }
 
     location / {

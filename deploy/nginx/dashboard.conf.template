@@ -1,10 +1,7 @@
-# Dashboard host. Everything here sits behind an nginx login (htpasswd).
-#
-# The browser calls the voice processes on this same origin:
-#   /voice/outbound/...  -> 127.0.0.1:7860
-#   /voice/inbound/...   -> 127.0.0.1:7862
-# nginx swaps in the voice server's ADMIN_USERNAME/ADMIN_PASSWORD on the way
-# through, so that password is never in the JavaScript bundle.
+# Web app host: the React build, plus the Java API on the same origin.
+# Java's CORS rules only allow localhost, so the browser must use this host for
+# both. Sign-in is the app's own (JWT); there is no nginx login here, because it
+# would reject the app's Bearer tokens.
 
 server {
     # 'listen ... http2' form: Ubuntu 24.04 ships nginx 1.24 (no 'http2 on').
@@ -21,27 +18,28 @@ server {
     add_header X-Frame-Options DENY always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
 
-    auth_basic "Voice dashboard";
-    auth_basic_user_file /etc/nginx/voice-dashboard.htpasswd;
-
     root /var/www/voice-dashboard;
     index index.html;
 
-    # Only the dashboard routes. /ws, /twilio and /dev are never reachable here.
-    location ~ ^/voice/outbound/(api/.+|dialout|health)$ {
-        proxy_pass http://127.0.0.1:7860/$1$is_args$args;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        # The voice process builds its api_url from these, so the dashboard
-        # keeps calling it through this prefix.
-        proxy_set_header X-Forwarded-Host "${DASHBOARD_DOMAIN}/voice/outbound";
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header Authorization "Basic ${OUTBOUND_ADMIN_B64}";
-        proxy_read_timeout 60s;
+    # Voice workers call these over the private Docker network only.
+    location ^~ /api/v1/internal/ {
+        return 404;
     }
 
-${INBOUND_DASHBOARD_BLOCK}
+    location ^~ /api/v1/ {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        # Java compares the browser's Origin with these, so they must describe
+        # the public address. Client-sent forwarding headers are overwritten.
+        proxy_set_header Forwarded "";
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Port 443;
+        proxy_set_header X-Forwarded-Prefix "";
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_read_timeout 60s;
+    }
 
     # 'expires', not add_header: a location-level add_header would drop the
     # security headers set above.

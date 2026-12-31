@@ -1,46 +1,31 @@
 # Deploying to AWS EC2
 
-One instance runs everything: the outbound agent, the inbound agent, the
-dashboard, and nginx with Let's Encrypt TLS.
+One instance runs all three repos behind nginx with Let's Encrypt TLS.
 
 ```
-https://voice.example.com      Twilio only: /ws, /twilio/*, /health  -> 127.0.0.1:7860 (outbound)
-https://inbound.example.com    Twilio only: /ws, /twilio/*, /health  -> 127.0.0.1:7862 (inbound)
-https://dashboard.example.com  nginx login, then the dashboard
-     /voice/outbound/(api/*|dialout|health)                          -> 127.0.0.1:7860
-     /voice/inbound/(api/*|health)                                   -> 127.0.0.1:7862
+https://app.example.com      the web app (client-panel)
+     /api/v1/*               -> 127.0.0.1:8081  java_voice_agent_backend
+     /api/v1/internal/*      -> 404 (private)
+https://voice.example.com    Twilio only: /ws, /twilio/*  -> 127.0.0.1:7860 (outbound)
+https://inbound.example.com  Twilio only: /ws, /twilio/*  -> 127.0.0.1:7862 (inbound, optional)
 ```
 
-The voice processes only listen on 127.0.0.1. The dashboard never holds the
-voice server's admin password. nginx checks the dashboard login, then adds
-`ADMIN_USERNAME`/`ADMIN_PASSWORD` to the request it forwards.
+Java and the voice agents call each other over a private Docker network,
+`voice-net`. Java stores everything in PostgreSQL, which is not on the instance.
 
-## 1. Launch the instance
+## 1. Before you start
 
-| Setting | Value |
+| Need | Notes |
 |---|---|
-| Region | `ap-south-1` (Mumbai) |
-| AMI | Ubuntu Server 24.04 LTS, 64-bit (x86) |
-| Type | `c7i.large` for production, `t3.medium` for a trial |
-| Storage | 30 GB gp3 |
-| Elastic IP | Allocate one and associate it |
+| EC2 instance | Ubuntu Server 24.04 (x86), 8 GB RAM such as `m7i.large`, 40 GB gp3, an Elastic IP |
+| Security group | 22 from your IP only; 80 and 443 from anywhere. Do not open 7860-7863, 8081 or 9091 |
+| DNS | A records for the hosts above, pointing at the Elastic IP |
+| PostgreSQL | RDS, or Supabase through its **session** pooler (port 5432, not 6543) |
+| S3 bucket | Private, for call recordings |
+| ElevenLabs, Twilio | API key; account SID, auth token and a phone number |
+| Resend, Twilio Verify | Email and SMS codes. A tenant cannot call until both are verified |
 
-Security group, inbound rules:
-
-| Port | Source |
-|---|---|
-| 22 | Your IP only (or none, if you use SSM Session Manager) |
-| 80 | 0.0.0.0/0 and ::/0 |
-| 443 | 0.0.0.0/0 and ::/0 |
-
-Do not open 7860 or 7862.
-
-## 2. DNS
-
-Create A records for `voice.`, `inbound.` and `dashboard.` pointing at the
-Elastic IP. Wait until they resolve. The certificate step needs them.
-
-## 3. Prepare the instance
+## 2. Prepare the instance
 
 ```bash
 ssh ubuntu@<elastic-ip>
@@ -53,118 +38,145 @@ exit   # log back in so the docker group applies
 cd /opt/voice-agent
 git clone <server-repo-url> server
 git clone <client-panel-repo-url> client-panel
+git clone <java-repo-url> java_voice_agent_backend
 ```
 
 Clone the reviewed commits fresh. Don't copy a working folder from a laptop.
 
-## 4. Configuration: `server/.env`
+## 3. Configuration: `server/.env`
 
-All settings live in one file, `server/.env`. docker compose and `deploy.sh`
-both read it.
+This is the only settings file. The other two repos need none: `deploy.sh`
+passes them what they need, and ignores any `.env` or `local-secrets.properties`
+in the Java checkout.
 
 ```bash
 cp /opt/voice-agent/server/.env.production.example /opt/voice-agent/server/.env
 nano /opt/voice-agent/server/.env
 ```
 
-Replace every `CHANGE_ME` with **newly rotated** keys. Then set these values,
-replacing `example.com` with your domains. Edit the line if it already exists
-rather than adding a second copy.
+Replace every `CHANGE_ME`, and set these. Edit a line that already exists rather
+than adding a second copy.
 
 ```dotenv
 APP_ENV=production
-ENV=production
 
-# deploy.sh takes the three domains from these URLs.
+# deploy.sh takes the hosts from these URLs. They must all be different.
 TWILIO_PUBLIC_URL=https://voice.example.com
-INBOUND_TWILIO_PUBLIC_URL=https://inbound.example.com    # leave out to skip the inbound agent
-DASHBOARD_CORS_ORIGINS=https://dashboard.example.com
+DASHBOARD_CORS_ORIGINS=https://app.example.com
 
-# Long random values, e.g.  openssl rand -hex 24
-ADMIN_USERNAME=voice-admin
-ADMIN_PASSWORD=
+DB_URL=jdbc:postgresql://<host>:5432/<database>?sslmode=require
+DB_USERNAME=
+DB_PASSWORD=
 
-# Lets the dashboard list the inbound agent, through the dashboard host.
-DASHBOARD_SERVERS=[{"id":"inbound-server","label":"Inbound","agent_slug":"inbound-server","api_url":"https://dashboard.example.com/voice/inbound","direction":"inbound"}]
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM_NUMBER=+1...
+ELEVENLABS_API_KEY=
 
-# Optional, used only by deploy.sh:
-# LETSENCRYPT_EMAIL=you@example.com       # certificate expiry notices; none if left out
-# VITE_SUPABASE_ANON_KEY=...              # if client-panel/.env doesn't already have it
-# VITE_SUPABASE_URL=https://<project>.supabase.co   # default: SUPABASE_DASHBOARD_URL
-# CLIENT_PANEL_DIR=/opt/voice-agent/client-panel    # default: ../client-panel
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
+TWILIO_VERIFY_SERVICE_SID=
 
-# Recordings go to S3 (create the bucket in ap-south-1 first).
 KEEP_LOCAL_RECORDINGS=false
+RECORDING_S3_ENDPOINT=https://s3.ap-south-1.amazonaws.com
 RECORDING_S3_REGION=ap-south-1
 RECORDING_S3_BUCKET=
 RECORDING_S3_ACCESS_KEY=
 RECORDING_S3_SECRET_KEY=
 ```
 
+`deploy.sh` stops with a list of anything required that is missing, before it
+builds anything. It generates `JWT_SECRET`, `JAVA_DISPATCH_TOKEN`,
+`JAVA_SERVICE_TOKEN` and `OUTBOUND_JAVA_SERVICE_TOKEN` if they are empty, and
+saves them in this file. Keep them: changing `JWT_SECRET` signs everyone out.
+
+Optional: `LETSENCRYPT_EMAIL`, and `CLIENT_PANEL_DIR` / `JAVA_DIR` if the other
+checkouts are not next to `server/`.
+
+## 4. Create the super admin
+
 ```bash
-chmod 600 /opt/voice-agent/server/.env
+cd /opt/voice-agent/server
+bash deploy/deploy.sh --create-admin
 ```
 
-The dashboard needs the Supabase **anon** key at build time. `deploy.sh` looks
-for `VITE_SUPABASE_ANON_KEY` in `server/.env`, then in `client-panel/.env`.
-Put it in either one. It ends up in the public JavaScript, so `deploy.sh`
-refuses a service-role key.
-
-`deploy.sh` checks these values first and stops with a list of anything that is
-missing, before it builds anything. Write each line as `KEY=value`, with no
-spaces around `=`.
-
-Never put `VITE_ADMIN_USERNAME` or `VITE_ADMIN_PASSWORD` in any client-panel
-`.env` file. Vite bakes `VITE_*` values into the public JavaScript, and
-`deploy.sh` refuses to build if it finds them.
+It asks for an email and password. This first run also creates the database
+tables.
 
 ## 5. Deploy
 
 ```bash
-cd /opt/voice-agent/server
 bash deploy/deploy.sh
 ```
 
-On the first run it asks for a dashboard username and password, which are stored
-as a bcrypt hash in `/etc/nginx/voice-dashboard.htpasswd`. It then gets the TLS
-certificates. Running it accepts the Let's Encrypt terms of service for
-`LETSENCRYPT_EMAIL`.
+The order is Java, voice agents, web app, certificates and nginx, then checks.
+If Java does not become healthy, it stops there and leaves the web app and nginx
+as they were. Running it accepts the Let's Encrypt terms of service.
 
-## 6. Twilio
+## 6. Let an agent make calls
 
-* Inbound number, Voice, "A call comes in": Webhook, `POST`,
-  `https://inbound.example.com/twilio/inbound`
-* Outbound calls are placed from the dashboard. The TwiML points Twilio at
-  `wss://voice.example.com/ws/<token>` on its own.
+Java needs an explicit route for every agent, so repeat this for each new one:
+
+1. Sign up as a tenant in the web app, then verify the email and phone.
+2. As super admin, approve the tenant. This grants the free credit.
+3. As the tenant, create a draft agent with an ElevenLabs voice ID.
+4. Find the IDs in the browser's address bar: the tenant ID when a super admin
+   opens that tenant's agents (`/accounts/<tenant id>/agents`), and the agent ID
+   when the tenant edits the agent (`/agents/<agent id>/edit`).
+5. Add the pair to `server/.env` and run `bash deploy/deploy.sh` again:
+   ```dotenv
+   OUTBOUND_ROUTES=<tenant id>:<agent id>,<tenant id>:<another agent id>:+12025550100
+   ```
+   The caller number is `TWILIO_FROM_NUMBER` unless the entry gives its own.
+6. Publish the agent in the web app and place a call.
+
+## 7. Inbound calls (optional)
+
+```dotenv
+INBOUND_TWILIO_PUBLIC_URL=https://inbound.example.com
+CALL_HISTORY_MODE=java
+INBOUND_ROUTES=<tenant id>:<agent id>:+<the Twilio number people call>
+```
+
+Re-run `deploy.sh`. In Twilio, set the number's "A call comes in" webhook to
+`POST https://inbound.example.com/twilio/inbound`, and its call status callback
+to `POST https://inbound.example.com/twilio/status`.
+
+With `CALL_HISTORY_MODE=legacy` the inbound agent runs without Java and logs to
+Supabase, so its calls do not appear in the web app.
 
 ## Updating
 
 ```bash
-cd /opt/voice-agent/server && git pull
-cd /opt/voice-agent/client-panel && git pull
-cd /opt/voice-agent/server && bash deploy/deploy.sh
+cd /opt/voice-agent
+for r in server client-panel java_voice_agent_backend; do git -C $r pull --ff-only; done
+bash server/deploy/deploy.sh
 ```
+
+A deploy that changes the voice agents restarts them and drops calls in
+progress. Java applies its own database migrations when it starts, so take a
+database backup before updating it.
 
 ## Operating
 
 ```bash
-cd /opt/voice-agent/server
-docker compose --profile inbound ps
-docker compose --profile inbound logs -f --tail 200 agent
-docker compose --profile inbound logs -f --tail 200 inbound-agent
-sudo certbot renew --dry-run          # renewals run on a systemd timer
-sudo htpasswd -B /etc/nginx/voice-dashboard.htpasswd <user>   # add or reset a dashboard login
+docker ps
+docker logs -f --tail 200 $(docker ps -qf name=agent-server)      # Java
+docker logs -f --tail 200 $(docker ps -qf name=server-agent)      # outbound
+docker logs -f --tail 200 $(docker ps -qf name=server-inbound)    # inbound
+curl -s http://127.0.0.1:9091/actuator/health                     # Java health
+sudo certbot renew --dry-run                                      # renewals run on a timer
 ```
 
-If you change `ADMIN_PASSWORD`, re-run `deploy.sh` so nginx forwards the new value.
+Don't start the services with a plain `docker compose up`. That skips the
+production overlays (`compose.java.yml`, `compose.python.yml`), which keep the
+ports private and turn off Java's `dev` profile.
 
 ## Notes
 
 * **Scaling.** Live call state is held in memory, so scale up to a larger
-  instance (for example `c7i.xlarge`), not out to several. Load-test concurrent
-  calls before go-live.
-* **Local recordings.** With `KEEP_LOCAL_RECORDINGS=true`, playback links point
-  at `/api/recordings/play` on the public voice host, which this setup closes.
-  Use S3 in production.
-* **Supabase.** The dashboard reads calls directly with the anon key. Make sure
-  row-level security limits what that key can read.
+  instance, not out to several.
+* **`server/recordings/`** holds the voice agents' delivery journal as well as
+  audio. Don't delete it: calls not yet sent to Java would be lost.
+* **Prometheus and Grafana** are in the Java repo's compose file. `deploy.sh`
+  does not start them.
