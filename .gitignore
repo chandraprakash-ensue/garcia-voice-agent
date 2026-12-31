@@ -5,6 +5,9 @@
 !.env.production.example
 production.env
 
+# Written by deploy/deploy.sh on the server
+deploy/.generated/
+
 # Python
 __pycache__/
 *.py[cod]

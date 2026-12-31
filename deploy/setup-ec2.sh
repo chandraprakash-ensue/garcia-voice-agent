@@ -14,7 +14,7 @@ echo "==> System packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get upgrade -y
-apt-get install -y ca-certificates curl git gnupg nginx certbot apache2-utils \
+apt-get install -y ca-certificates curl git gnupg nginx certbot \
   gettext-base rsync unattended-upgrades
 
 echo "==> Docker Engine and the Compose plugin (Docker's apt repository)"
@@ -58,4 +58,4 @@ install -d -o "$TARGET_USER" -g "$TARGET_USER" /opt/voice-agent
 
 echo
 echo "Done. Log out and back in so '$TARGET_USER' can run docker without sudo."
-echo "Then clone both repos into /opt/voice-agent and follow deploy/README.md."
+echo "Then clone the three repos into /opt/voice-agent and follow deploy/README.md."
